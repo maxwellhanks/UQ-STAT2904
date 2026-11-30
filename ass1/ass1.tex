@@ -1,0 +1,557 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{minted}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{cancel}
+\usepackage{xcolor}
+
+% Right-aligned mark allocation, e.g. \pts{3 marks}
+\newcommand{\pts}[1]{\nolinebreak\hfill\mbox{[#1]}}
+
+% Convenience macros
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Xbar}{\bar{X}}
+
+\setlist[enumerate,1]{label=\arabic*., leftmargin=*, itemsep=1.2em}
+\setlist[enumerate,2]{label=(\alph*), leftmargin=*, itemsep=0.6em, topsep=0.6em}
+
+\begin{document}
+
+\begin{center}
+	{\large\bfseries Advanced Statistical Modelling \& Analysis (STAT2904)}\\[0.5em]
+	{\large\bfseries Assignment 1 - Maxwell Hanks (50365432)}
+    
+\end{center}
+
+\begin{center}
+	Submit your solutions via Blackboard as a single PDF file.\\
+	\textbf{Due Friday 21 August at 4:00 pm}
+\end{center}
+
+\noindent
+% \textbf{STAT2004/7004:} Complete Exercises 1--4 for a maximum of 40 marks and a total of 10\%.\\
+% \textbf{STAT2904:} Complete Exercises 1--5 for a maximum of 50 marks and a total of 10\%.
+
+\bigskip
+
+\begin{enumerate}
+
+%---------------------------------------------------------------
+% Exercise 1
+%---------------------------------------------------------------
+\item \textbf{(10 marks)} The Rayleigh distribution is often used to model nonnegative
+magnitudes, such as wind speeds, wave heights, or signal amplitudes, when the underlying
+quantity can be viewed as the magnitude of a two-dimensional random vector. The probability
+density function for this distribution is
+\[
+	f(x;\theta) = \frac{x}{\theta}\exp\!\left(-\frac{x^{2}}{2\theta}\right),
+	\qquad x > 0,\ \theta > 0.
+\]
+Let $X_{1},\dots,X_{n}$ be a random sample from this distribution. For parts (d) and (e) it
+may help to know that
+\[
+	\E_{\theta}(X^{2}) = 2\theta,
+	\qquad
+	\E_{\theta}(X^{4}) = 8\theta^{2}.
+\]
+
+\begin{enumerate}
+
+    \item Write down the log-likelihood function for this model. \pts{1 mark}
+    \textcolor{blue}{
+    \[
+    \mathcal{L}(\theta;x)=\prod_{j=1}^n \left\{\frac{x_j}{\theta}\exp\!\left(-\frac{x_j^{2}}{2\theta}\right) \right\} = \frac{1}{\theta^n}\left( \prod_{j=1}^n x_j \right) \exp\left(-\frac{1}{2\theta }\sum_{j=1}^n x_j^2 \right)
+    \]
+    \[
+    \ell(\theta) = \log \mathcal{L}(\theta;x) = \sum_{j=1}^n\log\left( x_j \right) -n\log\left( \theta \right) - \frac{1}{2\theta }\sum_{j=1}^n x_j^2
+    \]
+    \[
+    \boxed{\therefore\ \ell(\theta) = \sum_{j=1}^n\log\left( x_j \right) -n\log\left( \theta \right) - \frac{1}{2\theta }\sum_{j=1}^n x_j^2}
+    \]
+    }
+    
+	\item Write down the score function, that is the derivative of the log-likelihood
+	      function with respect to $\theta$. \pts{1 mark}
+
+ \textcolor{blue}{
+    $$\boxed{\mathcal U(\theta;x)= \frac{\partial}{\partial \theta} \ell(\theta) = -\frac{n}{\theta} + \frac{1}{2\theta^2}\sum_{j=1}^nx_j^2}$$
+    }
+
+	\item Determine the maximum likelihood estimator of $\theta$. Make sure you establish
+	      that you have the global maximum of the likelihood. \pts{2 marks}
+
+    \textcolor{blue}{
+    Setting $\mathcal U(\theta;x) = 0$ to find the MLE:
+    $$0 = -\frac{n}{\theta} + \frac{1}{2\theta^2}\sum_{j=1}^n x_j^2 $$
+    $$\boxed{\therefore \hat{\theta} = \frac{1}{2n}\sum_{j=1}^n x_j^2}$$
+    }
+
+          
+	\item Determine the bias of the maximum likelihood estimator of $\theta$. \pts{2 marks}
+
+    \textcolor{blue}{
+    \begin{align*}
+        \text{bias}(\hat{\theta};\theta) &= \mathbb E_\theta (\hat{\theta})-\theta \\
+        & = \mathbb E_\theta \left(\frac{1}{2n}\sum_{j=1}^n X_j^2 \right)-\theta \\
+        & = \frac{1}{2n}\sum_{j=1}^n\mathbb E_\theta (X_j^2) - \theta \\
+        & = \frac{1}{2n}(2n\theta)-\theta \\ 
+    \end{align*}
+    $$\boxed{\therefore \text{bias}(\hat{\theta};\theta) = 0}$$
+    }
+    
+	\item Determine the mean squared error of the maximum likelihood estimator of
+	      $\theta$. \pts{3 marks}
+
+    \textcolor{blue}{
+    \begin{align*}
+        \text{MSE}(\hat\theta;\theta) &= \mathbb E_\theta [ (\hat\theta-\theta)^2 ] \\
+        &=\text{Var}_\theta (\hat\theta) + \cancelto{0}{\text{bias}(\hat\theta; \theta)^2} \\
+        &= \text{Var}_\theta\left( \frac{1}{2n}\sum_{j=1}^n X_j^2 \right) \\
+        &= \frac{1}{4n^2}\sum_{j=1}^n \text{Var}_\theta\left( X_j^2 \right)\\
+        &= \frac{1}{4n^2}\sum_{j=1}^n \left[ \E_\theta(X_j^4) - \left(\E_\theta(X_j^2)\right)^2 \right] \\
+        &= \frac{1}{4n^2}\sum_{j=1}^n \left[ 8\theta^2 - (2\theta)^2 \right] \\
+        &= \frac{1}{4n^2} \cdot n \cdot 4\theta^2
+    \end{align*}
+    $$\boxed{\therefore \text{MSE}(\hat\theta;\theta) = \frac{\theta^2}{n}}$$
+    }
+	\item Is the maximum likelihood estimator of $\theta$ a consistent estimator? Justify
+	      your answer. \pts{1 mark}
+
+    \textcolor{blue}{Yes, since as $n\to\infty$, $\text{MSE}\to 0$. Bias is 0 hence the MLE is unbiased, and $\lim_{n\to\infty}\frac{\theta^2}{n}=0$, hence $\hat\theta \overset{\mathbb P}{\rightarrow}\theta$.}
+\end{enumerate}
+
+\newpage
+
+%---------------------------------------------------------------
+% Exercise 2
+%---------------------------------------------------------------
+\item \textbf{(10 marks)} The zero-truncated Poisson distribution is used to model count data
+where only positive counts can be observed, or where zero counts are excluded from the
+sample. The probability mass function for this distribution is
+\[
+	f(x;\theta) = \frac{\theta^{x}}{x!\,(\exp(\theta)-1)},
+	\qquad x \in \{1,2,\dots\},\ \theta > 0.
+\]
+Let $X_{1},\dots,X_{n}$ be a random sample from the zero-truncated Poisson distribution.
+
+\begin{enumerate}
+	\item Write down the log-likelihood function for this model. \pts{1 mark}
+
+    \textcolor{blue}{
+    \begin{align*}
+        \mathcal{L}(\theta;x) &= \prod_{j=1}^n \left\{\frac{\theta^{x_j}}{x_j!\,(\exp(\theta)-1)} \right\} \\
+        &= \frac{\theta^{\sum_{j=1}^n x_j}}{\left(\prod_{j=1}^n x_j!\right)(\exp(\theta)-1)^n}
+    \end{align*}
+    \begin{align*}
+        \ell(\theta) &= \log \mathcal{L}(\theta;x) \\
+        &= \left(\sum_{j=1}^n x_j\right)\log(\theta) - \sum_{j=1}^n \log(x_j!) - n\log\left(\exp(\theta)-1\right)
+    \end{align*}
+    \[
+    \boxed{\therefore\ \ell(\theta) = \left(\sum_{j=1}^n x_j\right)\log(\theta) - n\log\left(e^{\theta}-1\right) - \sum_{j=1}^n \log(x_j!)}
+    \]
+    }
+
+    
+	\item Write down the score function and show that the maximum likelihood estimator must
+	      satisfy the equation $g(\theta) = \Xbar$, where $g:(0,\infty)\to(0,\infty)$ is the
+	      function defined by
+	      \[
+		      g(\theta) = \frac{\theta}{1-\exp(-\theta)}
+	      \]
+	      and $\Xbar = n^{-1}\sum_{j=1}^{n}X_{j}$. \pts{2 marks}
+
+    \textcolor{blue}{
+    \[
+    \mathcal{U}(\theta;x) = \frac{\partial}{\partial \theta}\ell(\theta) = \frac{\partial}{\partial \theta}\left[\left(\sum_{j=1}^n x_j\right)\log(\theta) - n\log\left(e^{\theta}-1\right) - \sum_{j=1}^n \log(x_j!)\right]
+    \]
+    \[
+    \boxed{\mathcal U(\theta;x)= \frac{\partial}{\partial \theta} \ell(\theta) = \frac{1}{\theta}\sum_{j=1}^n x_j - \frac{n\exp(\theta)}{\exp(\theta)-1}}
+    \]
+    Setting $\mathcal U(\theta;x) = 0$ to find the MLE:
+    \begin{align*}
+        0 &= \frac{1}{\theta}\sum_{j=1}^n x_j - \frac{n\exp(\theta)}{\exp(\theta)-1} \\
+        \frac{1}{\theta}\sum_{j=1}^n x_j &= \frac{n\exp(\theta)}{\exp(\theta)-1} \\
+        \sum_{j=1}^n x_j &= \frac{n\theta\exp(\theta)}{\exp(\theta)-1} \\
+        \frac{1}{n}\sum_{j=1}^n x_j &= \frac{\theta\exp(\theta)}{\exp(\theta)-1}
+    \end{align*}
+    \[
+    \Xbar = \frac{\theta\exp(\theta)\exp(-\theta)}{(\exp(\theta)-1)\exp(-\theta)} = \frac{\theta}{1-\exp(-\theta)}
+    \]
+    \[
+    \boxed{\therefore\ g(\theta) = \frac{\theta}{1-\exp(-\theta)} = \Xbar}
+    \]
+    }
+
+	\item Show that the function $g$ is strictly increasing on $(0,\infty)$. \pts{3 marks}
+
+    \textcolor{blue}{
+    To show $g$ is strictly increasing, show $g'(\theta) > 0$ for all $\theta\in(0,\infty)$:
+    $$g'(\theta)=\frac{(1-\exp(-\theta))-\theta\exp(-\theta)}{(1-\exp(-\theta))^2}$$
+    Since $(1-\exp(-\theta))^2>0$ for all $\theta$, check sign of numerator:
+    $$N(\theta)=1-\exp(-\theta)-\theta\exp(-\theta)$$
+    $N(0)=1-1-0=0$: differentiating $N$:
+     \begin{align*}
+        N'(\theta) &= \exp(-\theta) - \left[\exp(-\theta) - \theta\exp(-\theta)\right] \\
+        &= \theta\exp(-\theta)
+    \end{align*}
+    Since $\theta > 0$ and $\exp(-\theta) > 0$ for all $\theta \in (0,\infty)$, we have $N'(\theta) > 0$ on $(0,\infty)$, so $N$ is strictly increasing on $(0,\infty)$.
+    Therefore $g'(\theta) > 0$ for all $\theta \in (0,\infty)$.
+    \[
+    \boxed{\therefore\ g'(\theta) > 0 \text{ for all } \theta \in (0,\infty), \text{ so } g \text{ is strictly increasing on } (0,\infty)}
+    \]
+    }
+    
+	\item When does the maximum likelihood estimator exist? \pts{3 marks}
+
+    \textcolor{blue}{
+    To find range of $g$ given our domain $(0,\infty)$, we can look at our values of $g$ as $\theta$ approaches the end points. As $\theta\to0^+$, $g(\theta)\to1$. As $\theta\to\infty$, $\exp(-\theta)\to0$, hence $g(\theta)\to\theta/1 = \theta\to\infty$. Hence our range is a bijection from $(0,\infty)$ to $(1,\infty)$.
+    Since $g$ is a strictly increasing bijection, $g(\theta)=\bar X$ has one solution $\theta$ in $(0,\infty)$ if $\bar X>1$, and no solution if $\bar X \le 1$. Hence the MLE exists uniquely if and only if $\bar X > 1$ unless every observation equals 1.
+    }
+	\item Assuming the maximum likelihood estimator exists, is it unique? Justify your
+	      answer. \pts{1 mark}
+
+    \textcolor{blue}{
+    Since $g$ is strictly increasing on $(0,\infty)$ it must be injective, hence for any $\theta_1,\theta_2$, then $g(\theta_1)< g(\theta_2)$ strictly. Hence if a solution to $g(\theta)=\bar X$ exists, $\theta$ is unique to satisfy injectivity. So, $g(\theta)=\bar X$ has exactly one root $\hat \theta$ in $(0,\infty).$
+    }
+\end{enumerate}
+
+%---------------------------------------------------------------
+% Exercise 3
+%---------------------------------------------------------------
+\item \textbf{(10 marks)} The Lomax distribution is a heavy-tailed distribution often used to
+model positive-valued data such as insurance losses, lifetimes, waiting times, or other
+skewed data with occasional large observations. The probability density function for this
+distribution is
+\[
+	f(x;\theta) = \frac{\alpha}{\lambda}\left(1+\frac{x}{\lambda}\right)^{-(\alpha+1)},
+	\qquad x > 0,\ \theta = (\alpha,\lambda) \in (0,\infty)^{2}.
+\]
+The mean and variance of the Lomax distribution are
+\[
+	\E_{\theta}(X) =
+	\begin{cases}
+		\dfrac{\lambda}{\alpha-1}, & \alpha > 1,          \\[1.2ex]
+		\infty,                    & 0 < \alpha \le 1,
+	\end{cases}
+	\qquad\text{and}\qquad
+	\operatorname{Var}_{\theta}(X) =
+	\begin{cases}
+		\dfrac{\lambda^{2}\alpha}{(\alpha-1)^{2}(\alpha-2)}, & \alpha > 2,       \\[1.2ex]
+		\infty,                                              & 0 < \alpha \le 2.
+	\end{cases}
+\]
+Let $X_{1},\dots,X_{n}$ be a random sample from this distribution.
+
+\begin{enumerate}
+	\item Identify one difficulty with applying the method of moments for this
+	      distribution. \pts{1 mark}
+
+        \textcolor{blue}{Methods of moments requires expectation to exist and be finite, however this is only the case when $\alpha>1$. If the parameter $\alpha \le 1$ then theoretical moment is infinite.}
+
+	\item Assuming the relevant moments exist and are finite, provide expressions for the
+	      method of moments estimator of
+	      \[
+		      \theta = (\alpha,\lambda).
+	      \]
+	      Write your answer in terms of the sample mean and sample variance. You need to
+	      identify any condition(s) required for the method of moments estimator to give a
+	      value in the parameter space $(0,\infty)^{2}$. \pts{4 marks}
+
+        \textcolor{blue}{
+        Let $\bar X$ and $S^2$ denote sample mean/variance of $\mathbb E(X)$ and $\text{Var}(X)$, assuming $\alpha>2$:
+        $$\frac{\lambda}{\alpha-1}=\bar X, \quad \frac{\lambda^2 \alpha}{(\alpha-1)^2(\alpha-2)}=S^2$$
+        $$\implies S^2 = \frac{\bar X^2(\alpha-1)^2\alpha}{(\alpha-1)^2(\alpha-2)}=\frac{\bar X^2 \alpha}{\alpha - 2}$$
+        $$\implies \alpha = \frac{2S^2}{S^2 - \bar X^2}.$$
+        $$\lambda = \bar X(\alpha - 1) = \bar X \left(\frac{2S^2}{S^2 - \bar X^2} - 1 \right) = \frac{\bar X(S^2 + \bar X^2)}{S^2 - \bar X^2}$$
+        $$\boxed{\therefore \hat\alpha_{\text{MoM}} = \frac{2S^2}{S^2-\bar X^2}, \quad \hat\lambda_{\text{MoM}} = \frac{\bar X(S^2 + \bar X^2)}{S^2 - \bar X^2}}$$
+        Since $X>0$, then $\bar X>0$, and $S^2 + \bar X^2 > 0$, so for $(\hat\alpha,\hat\lambda)$ to lie in parameter space $(0,\infty)^2$, then $\boxed{S^2>\bar X^2}$.
+        }
+        
+	\item Write down the log-likelihood function for this model. \pts{1 mark}
+
+    \textcolor{blue}{
+    \[
+    \mathcal{L}(\theta;x)=\prod_{j=1}^n \left\{ \frac{\alpha}{\lambda}\left(1+\frac{x_j}{\lambda}\right)^{-(\alpha+1)} \right\} = \left(\frac{\alpha}{\lambda}\right)^{n}\prod_{j=1}^n \left(1+\frac{x_j}{\lambda}\right)^{-(\alpha+1)}
+    \]
+    \[
+    \boxed{\therefore\ \ell(\theta) = n\log(\alpha) - n\log(\lambda) - (\alpha+1)\sum_{j=1}^n\log\left(1+\frac{x_j}{\lambda}\right)}
+    \]
+    }
+    
+	\item The file \texttt{lomax.csv} provides 1000 observations. In R or Python, write a
+	      suitable function to evaluate the log-likelihood for this model. Use
+	      \texttt{optim} in R (or an equivalent numerical optimiser in Python) to find the
+	      maximum likelihood estimate for this data. You may want to use the method of
+	      moments estimator from part (b) as an initial value.
+
+	      You must show your code and the output from \texttt{optim} (or equivalent
+	      optimiser in Python). \pts{4 marks}
+
+	      \textit{Note:} You can read the data into R using the following code:
+	      \begin{verbatim}
+data <- scan("lomax.csv")
+      \end{verbatim}
+	      assuming that the file \texttt{lomax.csv} is in the working directory.
+
+        \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+            # MLE for the Lomax distribution via optim()
+
+            # Read in the data (one observation per line)
+            data <- scan("lomax.csv")
+            n <- length(data)
+            
+            # Method of moments starting values (from part (b))
+            xbar <- mean(data)
+            s2   <- var(data)        
+            
+            alpha0  <- 2 * s2 / (s2 - xbar^2)
+            lambda0 <- xbar * (s2 + xbar^2) / (s2 - xbar^2)
+            
+            cat("Method of moments starting values:\n")
+            cat("alpha0 =", alpha0, "\n")
+            cat("lambda0 =", lambda0, "\n\n")
+            
+            # Negative log-likelihood function
+            negloglik <- function(par, x) {
+              alpha  <- exp(par[1])   # ensures alpha  > 0
+              lambda <- exp(par[2])   # ensures lambda > 0
+              n <- length(x)
+            
+              ll <- n * log(alpha) - n * log(lambda) -
+                    (alpha + 1) * sum(log(1 + x / lambda))
+            
+              return(-ll) 
+            }
+            
+            # Optim
+            start <- c(log(alpha0), log(lambda0))
+            
+            fit <- optim(par = start,
+                         fn  = negloglik,
+                         x   = data,
+                         method  = "BFGS",
+                         hessian = TRUE)
+            
+            # Back-transform to the original scale
+            mle <- exp(fit$par)
+            names(mle) <- c("alpha_hat", "lambda_hat")
+            
+            cat("optim() convergence code (0 = successful):", fit$convergence, "\n\n")
+            cat("Maximum likelihood estimates:\n")
+            print(mle)
+            cat("\nMaximised log-likelihood value:", -fit$value, "\n")
+            print(fit)
+        \end{minted}
+
+        Output:
+
+        \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{}
+            Method of moments starting values:
+            alpha0 = 4.525985 
+            lambda0 = 36.02395 
+            
+            optim() convergence code (0 = successful): 0 
+            
+            Maximum likelihood estimates:
+             alpha_hat lambda_hat 
+              4.857398  39.300797 
+            
+            Maximised log-likelihood value: -3296.612 
+            $par
+            [1] 1.580503 3.671245
+            
+            $value
+            [1] 3296.612
+            
+            $counts
+            function gradient 
+                  20        4 
+            
+            $convergence
+            [1] 0
+            
+            $message
+            NULL
+            
+            $hessian
+                      [,1]      [,2]
+            [1,]  999.9988 -829.2754
+            [2,] -829.2754  709.5191
+        \end{minted}
+\end{enumerate}
+
+\newpage
+%---------------------------------------------------------------
+% Exercise 4
+%---------------------------------------------------------------
+\item \textbf{(10 marks)} Let $X_{1},\dots,X_{n}$ be a random sample from a
+$\mathrm{Binomial}(2,p)$ distribution, where $p \in [0,1]$. We are interested in estimating
+$p^{2}$, the probability of two successes from two trials.
+
+\begin{enumerate}
+	\item Define random variables $Y_{1},\dots,Y_{n}$ by
+	      \[
+		      Y_{j} =
+		      \begin{cases}
+			      1, & X_{j} = 2,    \\
+			      0, & X_{j} \ne 2.
+		      \end{cases}
+	      \]
+	      Show that $n^{-1}\sum_{j=1}^{n}Y_{j}$ is an unbiased estimator of
+	      $p^{2}$. \pts{2 marks}
+
+        \textcolor{blue}{
+        Since $X_j\sim \text{Binomial}(2,p)$:
+        $$\mathbb P(X_j=2)=\binom{2}{2} p^2(1-p)^0 = p^2$$
+        Each $Y_j$ is an indicator of $\{X_j=2\}$, so $Y_j\sim \text{Bernoulli}(p^2)$:
+        $$\mathbb E(Y_j)=1\cdot \mathbb P(X_j=2)+0\cdot \mathbb P (X_j \neq 2)=p^2$$
+        Consider estimator $\bar Y=n^{-1} \sum_{j=1}^n Y_j$:
+        $$\mathbb E(\bar Y) = \mathbb E\left(\frac{1}{n}\sum_{j=1}^n Y_j\right) = \frac{1}{n}\sum_{j=1}^n \mathbb E(Y_j) = p^2$$
+        Since $\mathbb E(\bar Y)=p^2$ for all $p\in[0,1]$, $\bar Y$ is an unbiased estimator of $p^2$.
+        }
+    
+	\item Determine the mean squared error of the estimator in part (a). \pts{2 marks}
+
+    \textcolor{blue}{
+    \begin{align*}
+        \text{MSE}(\bar Y) &= \text{Var}(\bar Y) + \cancelto{0}{\text{bias}(\bar Y)^2} \\
+    &= \text{Var}(\bar Y) \\
+    \text{Var}(Y_j) &= p^2(1-p^2) \\
+    \therefore\ \text{Var}(\bar Y) &= \text{Var}\left( \frac{1}{n} \sum_{j=1}^n Y_j \right) = \frac{1}{n^2} \sum_{j=1}^n \text{Var}(Y_j) = \frac{p^2(1-p^2)}{n}
+    \end{align*}
+    \[
+    \boxed{\therefore\ \text{MSE}(\bar Y)= \frac{p^2(1-p^2)}{n}}
+    \]
+    }
+    
+	\item It is known that the maximum likelihood estimator of $p$ is
+	      $\hat{p} = \frac{1}{2n}\sum_{j=1}^{n}X_{j}$. Determine the maximum likelihood
+	      estimator of $p^{2}$. \pts{1 mark}
+
+    \textcolor{blue}{
+    By invariance property of MLE, if $\hat p$ is MLE of $p$, then MLE of $p^2$ is $\hat p^2$:
+    $$\hat p^2 = \left( \frac{1}{2n}\sum_{j=1}^n X_j\right)^2$$
+    }
+    
+	\item Determine the bias of the maximum likelihood estimator of $p^{2}$ from part
+	      (c). \pts{3 marks}
+
+    \textcolor{blue}{
+    \begin{align*}
+        \mathbb E(\hat p^2) &= \text{Var}(\hat p) + [\mathbb E(\hat p)]^2 \\
+        &= \text{Var}\left( \frac{1}{2n}\sum_{j=1}^n X_j \right) + \left[ \mathbb E\left( \frac{1}{2n}\sum_{j=1}^n X_j \right) \right]^2 \\
+        &= \frac{1}{4n^2} \sum_{j=1}^n \text{Var}(X_j) + [p]^2 \\
+        &= \frac{p(1-p)}{2n} + p^2 \\
+        \text{Bias}(\hat p^2) &= \mathbb E(\hat p^2) - p^2
+    \end{align*}
+    $$\boxed{ \therefore \text{Bias}(\hat p^2) = \frac{p(1-p)}{2n}}$$
+    }
+    
+	\item For large $n$, the mean squared error of the maximum likelihood estimator of
+	      $p^{2}$ is approximately
+	      \[
+		      \frac{2p^{3}(1-p)}{n}.
+	      \]
+	      Using this approximation, compare the mean squared error of the maximum
+	      likelihood estimator with the mean squared error of the estimator in part (a).
+	      Which estimator is preferred under this criterion? \pts{2 marks}
+
+    \textcolor{blue}{
+    From (a), $\text{MSE}(\bar Y) = \frac{p^2(1-p^2)}{n}$. MSE of MLE (large n) is $\text{MSE}(\hat p^2) \approx \frac{2p^{3}(1-p)}{n}$.
+    \begin{align*}
+        \text{MSE}(\bar Y) - \text{MSE}(\hat p^2) &= \frac{p^2(1-p^2)}{n}-\frac{2p^{3}(1-p)}{n} \\
+        &= \frac{p^2(1-p^2)-2p^3(1-p)}{n} \\
+        &= \frac{p^2(1-p)^2}{n}
+    \end{align*}
+    For large $n$, the MLE $\hat p^2$ has less or equal MSE than $\bar Y$ for all $p\in[0,1]$. Despite $\hat p^2$ being a biased estimator and $\bar Y$ unbiased, variance is smaller (i.e., MSE is lower). For minimising MSE, $\hat p^2$ is preferred over $\bar Y$.
+    }
+\end{enumerate}
+
+\end{enumerate}
+
+\newpage
+\bigskip
+\begin{center}
+	\textbf{Only for STAT2904}
+\end{center}
+
+\begin{enumerate}[start=5]
+
+%---------------------------------------------------------------
+% Exercise 5
+%---------------------------------------------------------------
+\item \textbf{(10 marks)} Let $m$ be known. Suppose $A$ is an unknown non-empty subset of
+$\{1,\dots,m\}$. Let $X_{1},\dots,X_{n}$ be independent random variables with
+\[
+	\PP_{A}(X = x) =
+	\begin{cases}
+		1/|A|, & x \in A,    \\
+		0,     & x \notin A.
+	\end{cases}
+\]
+
+\begin{enumerate}
+	\item Write down the likelihood function for $A$. \pts{2 marks}
+
+    \textcolor{blue}{
+    $$\mathcal L(A;x)=\prod_{j=1}^n \mathbb P_A(X_j=x_j)$$
+    Since each $X_j$ is independent with $\mathbb P_A(X=x)=1/|A|$ for $x\in A$, and 0 otherwise, each factor is nonzero only when $x_j\in A$. Letting $S=\{x_1,\dots,x_n\}$:
+    $$\mathcal L(A;x) = \begin{cases}
+		|A|^{-n}, & S \subseteq A,    \\
+		0,     & \text{otherwise}.
+	\end{cases}
+    $$
+    }
+    
+	\item Find the maximum likelihood estimator of $A$. \pts{2 marks}
+
+    \textcolor{blue}{
+    For $A\subseteq \{1,\dots,m\}$ with $A \supseteq S$, $|A|^{-n}$ is strictly decreasing for $n\ge 1$. Hence $\mathcal L(A;x)$ is maximised by minimising $A$ subject to $A\supseteq S$. Hence,
+    $$\hat A = \{x_1,\dots,x_n\}$$
+    }
+    
+	\item Let $K = |A|$, the cardinality of set $A$. Use the invariance property to find the
+	      maximum likelihood estimator of $K$. \pts{1 mark}
+
+    \textcolor{blue}{
+    By invariance property, if $\hat A$ is MLE of $A$, then MLE of any $g(A)$ is $g(\hat A)$. Since $K=g(A)=|A|$, then:
+    $$\hat K = |\hat A| = |\{x_1,\dots ,x_n\}|$$
+    }
+    
+	\item Is the maximum likelihood estimator of $K$ biased? Justify your
+	      answer. \pts{3 marks}
+
+    \textcolor{blue}{
+    For each $a\in A$, define $I_a = 1$ if $a$ appears at least once in the sample, 0 otherwise, then:
+    $$\hat K = \sum_{a\in A} I_a$$
+    So,
+    $$\PP(I_a=1)= 1-\PP (a \ \text{never observed}) = 1-\left(1-\frac{1}{K}\right)^n$$
+    $$\therefore \mathbb E_A[\hat K] = \sum_{a\in A} \mathbb E[I_a] = K\left[ 1-\left( 1 - \frac{1}{K} \right)^n \right]$$
+    For finite $n$ and $K>1$:
+    $$K\left[ 1-\left( 1 - \frac{1}{K} \right)^n \right] < K$$
+    $$\boxed{\therefore \mathbb E_A[\hat K] < K}$$
+    Hence MLE of $\hat K$ is biased.
+    }
+    
+	\item Is the maximum likelihood estimator of $A$ consistent as $n \to \infty$, with $m$
+	      and $A$ fixed? Justify your answer. \pts{2 marks}
+
+    \textcolor{blue}{
+    Given $\hat A = \{x_1,\dots,x_n\}$, $\hat A \subseteq A$. For $\hat A\neq A$, $\exists a\in A$ that has not observed. For any $a\in A$:
+    $$\PP_A(a\notin \hat A) = (1 - |A|^{-1})^n \xrightarrow[n\to\infty]{} 0$$
+    Hence the probability of every $a\in A$ is observed tends to 1:
+    $$\boxed{\therefore\hat A\xrightarrow{\PP} A}$$
+    Hence the MLE of A is consistent as $n\to\infty$.
+    }
+
+    
+\end{enumerate}
+
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,953 @@
+% !TEX TS-program = pdflatex
+% !TEX encoding = UTF-8 Unicode
+
+% This is a simple template for a LaTeX document using the "article" class.
+% See "book", "report", "letter" for other types of document.
+
+\documentclass[11pt]{article} % use larger type; default would be 10pt
+
+\usepackage[utf8]{inputenc} % set input encoding (not needed with XeLaTeX)
+
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{minted}
+\newcommand{\cmark}{{\color{red} \ding{52}}\ }
+\newcommand{\ccmark}{{\color{red} \text{\ding{52}}}}
+
+%%% Examples of Article customizations
+% These packages are optional, depending whether you want the features they provide.
+% See the LaTeX Companion or other references for full information.
+
+%%% PAGE DIMENSIONS
+\usepackage{geometry} % to change the page dimensions
+%\geometry{a4paper} % or letterpaper (US) or a5paper or....
+\geometry{margin=1.2in} % for example, change the margins to 2 inches all round
+% \geometry{landscape} % set up the page for landscape
+%   read geometry.pdf for detailed page layout information
+
+\usepackage{graphicx} % support the \includegraphics command and options
+
+% \usepackage[parfill]{parskip} % Activate to begin paragraphs with an empty line rather than an indent
+
+%%% PACKAGES
+\usepackage{booktabs} % for much better looking tables
+\usepackage{array} % for better arrays (eg matrices) in maths
+\usepackage{paralist} % very flexible & customisable lists (eg. enumerate/itemize, etc.)
+\usepackage{verbatim} % adds environment for commenting out blocks of text & for better verbatim
+\usepackage{subfig} % make it possible to include more than one captioned figure/table in a single float
+% These packages are all incorporated in the memoir class to one degree or another...
+\usepackage{enumitem}
+\setlist{noitemsep}
+
+%%% HEADERS & FOOTERS
+\usepackage{fancyhdr} % This should be set AFTER setting up the page geometry
+\pagestyle{fancy} % options: empty , plain , fancy
+\renewcommand{\headrulewidth}{0pt} % customise the layout...
+\lhead{}\chead{}\rhead{}
+\lfoot{}\cfoot{\thepage}\rfoot{}
+
+%%% SECTION TITLE APPEARANCE
+\usepackage{sectsty}
+\allsectionsfont{\sffamily\mdseries\upshape} % (See the fntguide.pdf for font help)
+% (This matches ConTeXt defaults)
+
+%%% ToC (table of contents) APPEARANCE
+\usepackage[nottoc,notlof,notlot]{tocbibind} % Put the bibliography in the ToC
+\usepackage[titles,subfigure]{tocloft} % Alter the style of the Table of Contents
+\renewcommand{\cftsecfont}{\rmfamily\mdseries\upshape}
+\renewcommand{\cftsecpagefont}{\rmfamily\mdseries\upshape} % No bold!
+
+%%% END Article customizations
+
+%%% The "real" document content comes below...
+
+\title{STAT2004/2904/7004 -- Assignment 4 \\ Maxwell Hanks - 50365432 \\ Due date: 30 October at 16:00}
+\date{} % Activate to display a given date or no date (if empty),
+         % otherwise the current date is printed 
+
+\begin{document}
+\maketitle
+
+\vspace{-10mm}
+
+\medskip
+
+\noindent \textbf{STAT2904}: \emph{Complete Exercises 1--5 for a maximum of 50 (+5 bonus) marks and a total of 10\% (+1\% bonus).}
+
+\medskip
+
+\noindent \textbf{All students}: \emph{Exercise 6 is a bonus question. A complete and correct solution of this question earns you an extra 1\% for this assignment.}
+
+\medskip
+
+\noindent \emph{Note that some questions involve \textbf{interpretation and communication of results in the form of an audio recording} which you upload onto Blackboard as an audio file.}
+
+\medskip
+
+\noindent \emph{Reminder: while discussion of the Assignment questions (amongst yourselves, with lecturers and/or tutors) is encouraged, the final write-up must be your own. If you cannot express a solution in your own words, then you must cite your source(s).}
+
+\bigskip
+
+\newpage
+
+\section*{Question 1 (Testing exponential rates) \hfill (8 marks)} 
+\noindent Let $X_1, X_2,\ldots, X_8$ be a random sample from an exponential distribution with pdf
+$$
+f_X(x) = \lambda e^{-\lambda x} \ , \quad x \ge 0 \ ,
+$$
+and $Y_1, Y_2,\ldots, Y_7$ be another independent sample from an exponential distribution with pdf
+$$
+f_Y(y) = \theta e^{-\theta y} \ , \quad y \ge 0 \ .
+$$
+Here, $\lambda >0$ and $\theta>0$ are both unknown parameters. We want to test the null hypothesis $H_0: \lambda = \theta$ versus the alternative hypothesis $H_1: \lambda \ne \theta$.
+
+\begin{itemize}
+    \item[(a)] (2 marks) Show that under the null hypothesis, the maximum likelihood estimator of $\lambda = \theta$ is given by
+    $$
+    \hat \lambda = \hat \theta = \frac{15}{\sum_i X_i + \sum_j Y_j} \ .
+    $$
+
+    \textcolor{blue}{
+    Under the null, both samples follow same distribution. Since $X_1,\dots,X_8$ and $Y_1,\dots,Y_7$ are independent, the joint likelihood under $H_0$ is:
+    \begin{align*}
+        \mathcal L(\lambda) & = \prod_i f_X(X_i)\prod_j f_Y(Y_j), \\
+        & = \prod_i \lambda e^{-\lambda X_i} \prod_j \lambda e^{-\lambda Y_j}, \\
+        & = \lambda^{15} \exp \left( -\lambda \left[ \sum_iX_i+\sum_jY_j \right] \right).
+    \end{align*}
+    Log-likelihood:
+    $$\ell (\lambda) = 15\log \lambda - \lambda\left(\sum_iX_i+\sum_jY_j\right),$$
+    Score function:
+    $$\mathcal U(\lambda) = \partial_\lambda\ell = \frac{15}{\lambda}-\sum_i X_i-\sum_j Y_j,$$
+    Set equal to 0:
+    $$\hat\lambda = \frac{15}{\sum_iX_i+\sum_jY_j},$$
+    Maximum?
+    $$\partial_{\lambda\lambda}^2\ell = -\frac{15}{\lambda^2} <0$$
+    Hence the stationary point is global maximum, so under $H_0:\lambda=\theta$:
+    $$
+    \boxed{\hat \lambda = \hat \theta = \frac{15}{\sum_i X_i + \sum_j Y_j} \ .}
+    $$
+    }
+
+    
+    \item[(b)] (1 mark) Show that under the alternative hypothesis, the maximum likelihood estimators of $\lambda$ and $\theta$ are given respectively by
+    $$
+    \hat \lambda = \frac{8}{\sum X_i} \ , \quad \text{ and } \quad \hat \theta = \frac{7}{\sum Y_j} \ .
+    $$
+
+    \textcolor{blue}{
+    Under the alternative $H_1:\lambda\neq \theta$, our joint likelihood is now:
+    $$\mathcal L (\lambda,\theta)=\lambda^8\theta^7\exp\left(-\lambda \sum_i X_i - \theta\sum_j Y_j\right).$$
+    Log likelihood:
+    $$\ell(\lambda,\theta) = 8\log \lambda + 7\log \theta - \lambda\sum_iX_i - \theta\sum_j Y_j \ .$$
+    Score function:
+    $$\mathcal U(\lambda)=\frac{8}{\lambda}-\sum_iX_i\ , \quad \text{ and } \quad \mathcal U(\theta) = \frac{7}{\theta} - \sum_j Y_j \ .$$
+    So MLE:
+    $$\boxed{\hat \lambda = \frac{8}{\sum_i X_i} \ , \quad \text{ and } \quad \hat \theta = \frac{7}{\sum_j Y_j} \ .}$$
+    }
+    
+    \item[(c)] (3 marks) Construct a generalised likelihood ratio test for testing $H_0: \lambda = \theta$ versus  $H_1: \lambda \ne \theta$, and show that it reduces to a test based on large or small values of the test statistic
+    $$
+    T(\mathbf{X},\mathbf{Y}) = \frac{\sum_i X_i}{\sum_i X_i + \sum_j Y_j}  \ .
+    $$
+    It is \emph{given to you} that $T(\mathbf{X},\mathbf{Y})\sim$ Beta$(8,7)$ under the null hypothesis $H_0:\lambda=\theta$. 
+
+    \textcolor{blue}{
+        A GLRT for $H_0$ vs $H_1$ is defined by:
+        $$\Lambda(\mathbf{X,Y})=\frac{\sup_{H_0}\mathcal L(\lambda,\theta)}{\sup_{H_1}\mathcal L(\lambda,\theta)}$$
+        We can substitute our previous MLEs into the GLRT:
+        \begin{align*}
+            \Lambda(\mathbf{X,Y}) & = \frac{\left(\frac{15}{\sum_i X_i + \sum_j Y_j}\right)^{15} \exp(-15)}{\left( \frac{8}{\sum_i X_i} \right)^8 \left( \frac{7}{\sum_j Y_j} \right)^7 \exp(-15)} \\
+            & = \frac{15^{15}}{8^87^7} \frac{(\sum_iX_i)^8(\sum_jY_j)^7}{(\sum_i X_i + \sum_jY_j)^{15}}
+        \end{align*}
+        Given $T(\mathbf{X},\mathbf{Y}) = \frac{\sum_i X_i}{\sum_i X_i + \sum_j Y_j}$, then:
+        $$\Lambda(\mathbf{X,Y}) = \frac{15^{15}}{8^87^7}T^8(1-T)^7$$
+        Since we reject $H_0$ for small $\Lambda$, letting:
+        $$g(t)=t^8(1-t)^7,\quad 0<t<1$$
+        Then log-likelihood:
+        $$\mathcal U(t)=\partial_t\ell = \frac{8-15t}{t(1-t)}.$$
+        Setting derivative to $0$, the maximum is at $t=8/15$. As $t\to0$ or $t\to 1$, our $\Lambda$ approaches 0. Our rejection region can be given by:
+        $$\boxed{R=\{ T<c_1\} \cup \{ T>c_2\},\quad c_1<\frac{8}{15}<c_2}$$
+        So, the GLRT is:
+        $$\boxed{\Lambda(\mathbf{X,Y}) = \frac{15^{15}}{8^87^7}T^8(1-T)^7,\quad T(\mathbf{X},\mathbf{Y}) = \frac{\sum_i X_i}{\sum_i X_i + \sum_j Y_j}}$$
+        }
+    \item[(d)] (1 mark) Explain how you would set critical value(s) for your test from part (c) to control the Type I error at $\alpha = 1\%$, and write down your decision rule explicitly using these critical value(s).
+    
+    \textcolor{blue}{
+        Given under $H_0$ that $T\sim\mathrm{Beta}(8,7)$, for a test significance $\alpha=0.01$, our critical values must satisfy
+        $$\mathbb P_{H_0}(T<c_1)+\mathbb P_{H_0}(T>c_2)=0.01$$
+        So for exact GLRT, boundaries must satify the following:
+        $$F_{\mathrm{Beta}(8,7)}(c_1)+1-F_{\mathrm{Beta}(8,7)}(c_2) = 0.01$$
+        Assuming equal tails, we have:
+        $$c_1 = F_{\mathrm{Beta}(8,7)}^{-1}(0.005)\approx 0.2234$$
+        $$c_2 = F_{\mathrm{Beta}(8,7)}^{-1}(0.975)\approx 0.8276$$
+        So at 1\% significance level:
+        $$\boxed{
+        \begin{cases}
+            \mathrm{Do \ not \ reject} \ H_0 & 0.2234\le T \le 0.8276 \\
+            \mathrm{Reject} \ H_0, & \mathrm{otherwise}
+        \end{cases}}
+        $$
+        }
+    \item[(e)] (1 mark) [{\bf Audio question}]: Is your test from parts (c)--(d) uniformly most powerful for testing $H_0: \lambda = \theta$ versus  $H_1: \lambda \ne \theta$ at the 1\% significance level? Briefly explain why, or why not.
+\end{itemize}
+
+\bigskip
+
+\newpage
+
+\section*{Question 2 (Comparing ratings across groups) \hfill (8 marks)}
+A recent poll asked social media users to provide their opinions on a decision by a popular photo-sharing app to remove the number of ``likes" from their posts. Each respondent was asked to express their opinion on the following five-point scale:
+
+\begin{itemize}
+\item[1 =] Strongly disagree
+\item[2 =] Disagree
+\item[3 =] Neutral
+\item[4 =] Agree
+\item[5 =] Strongly Agree
+\end{itemize}
+
+\noindent Of the $n=198$ respondents, $98$ were ``influencers" (with over 10,000 followers each) while the other $100$ were regular users. The full dataset can be downloaded as a .csv file from Blackboard $>$ Assessment $>$ Assignment 4 $>$ likes.csv. 
+
+\begin{itemize}
+\item[(a)] (\emph{1 mark}) Visualise the data using an appropriate graph(s).
+
+\begin{center}
+\includegraphics[height=9cm, trim = {0 0 0 0cm}, clip]{data.png}
+\end{center}
+
+\begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+    library(tidyverse)
+    library(scales)
+    
+    likes <- read_csv("likes.csv")
+    
+    likes %>%
+      mutate(
+        user = factor(user, levels = c("regular", "influencer")),
+        rating = factor(rating, levels = 1:5)
+      ) %>%
+      ggplot(aes(x = user, fill = rating)) +
+      geom_bar(position = "fill", colour = "white", width = 0.65) +
+      scale_y_continuous(
+        labels = percent_format(),
+        expand = c(0, 0)
+      ) +
+      scale_fill_brewer(
+        palette = "Blues",
+        name = "Rating"
+      ) +
+      labs(
+        x = NULL,
+        y = "Proportion of respondents",
+        title = "Distribution of Ratings by User Type"
+      ) +
+      theme_minimal(base_size = 13) +
+      theme(
+        panel.grid.major.x = element_blank(),
+        legend.position = "right"
+      )
+\end{minted}
+
+\item[(b)] (\emph{3 marks}) Do the two types of users exhibit differing opinions regarding the recent changes to the photo-sharing app? Answer this question by carrying out an appropriate hypothesis test. Clearly state the null and alternative hypotheses, propose a test statistic, compute and interpret a $p$-value, and write your conclusions in a way that is understandable to a social scientist.
+
+\textcolor{blue}{
+We are dealing with ratings from 1-5, from two different user groups, so it is appropriate for us to use a $\chi^2$-distribution.
+\\
+Starting with hypotheses, let $p_{g,j}$ denote the probability a user in group $g$ selects rating $j$, so our null is:
+$$H_0:p_{\mathrm{regular},j}=p_{\mathrm{influencer},j} \ \mathrm{for \ all} \ j \in [1,5]$$
+$$H_1: \mathrm{at \ least \ one} \ p_{\mathrm{regular},j}\neq p_{\mathrm{influencer},j}$$
+\\
+Our observed responses are as follows:
+\begin{table}[h]
+\center
+\begin{tabular}{l|rrrrr}
+User Type & 1 & 2 & 3 & 4 & 5 \\
+\hline
+Regular & 19 & 18 & 21 & 22 & 20 \\
+Influencer & 27 & 15 & 6 & 18 & 32
+\end{tabular}
+\end{table}
+\\
+Under $H_0$, the expected count is: $E_{ij}=\frac{\sum_i\sum_jO_{ij}}{N}$, since all expected counts exceed 5, $\chi^2$ is appropriate. 
+\\
+Our Pearson $\chi^2$ statistic is:
+$$X^2=\sum_i^2\sum_j^5 \frac{(O_{ij}-E_{ij})^2}{E_{ij}}$$\
+which under $H_0$ follows an approximate $\chi_4^2$ distribution. For this data, $X^2 \approx 13.148$. Our corresponding $p$-value is:
+$$p=\mathbb P(\chi_4^2\ge 13.148)=0.0106$$
+}
+
+\item[(c)] (\emph{2 mark}) State and critically assess any assumption(s) you made in answering (b).
+
+\textcolor{blue}{
+Some assumptions we have to consider are that each observation is independent, i.e., no response should influence another when submitting a rating. Additionally, our $\chi^2$ treats the ratings as categorical, since the order does not matter, i.e., it does not test whether one group is more positive than another. 
+}
+
+\item[(d)] (\emph{2 marks})  [\textbf{Audio question}]:  A social scientist suggests comparing the two groups using a two-sample $t$-test applied directly to the five-point responses. Explain to her why this is inappropriate here.
+\end{itemize}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Question 3 (Tuberculosis and blood type) \hfill (14 marks)}
+Overfield and Klauber (1980) published the following data on the incidence of tuberculosis  in relation to ABO blood groups in a sample of Eskimos:
+
+\begin{table}[h!]
+\center
+\begin{tabular}{l|rrrr}
+& \multicolumn{4}{c}{\underline{\ \ blood type \ \  }} \\
+tuberculosis severity & O & A & AB & B \\
+\hline
+moderate or advanced & 7 & 5 & 3 & 13 \\
+minimal & 27 & 32 & 8 & 18 \\
+not present & 55 & 50 & 7 & 24
+\end{tabular}
+\end{table}
+\noindent We want to investigate whether tuberculosis incidence is related to blood type. 
+
+\medskip 
+
+\noindent Let $p_{ij}$ denote the underlying proportion of the population with tuberculosis severity $i\in\{\text{moderate/advanced}, \text{ minimal}, \text{ not present} \}$ and blood type $j \in \{\text{O}, \text{ A}, \text{ AB}, \text{ B} \}$. For convenience, write $\mathbf{p} = (p_{ij})$ for the $3 \times 4$ vector of proportions.  
+\begin{itemize}
+\item [(a)] (\emph{1 mark}) Write down the null and alternative hypotheses {\it in words}.
+
+\textcolor{blue}{
+Null $(H_0)$: Tuberculosis severity and ABO blood type are independent in the population (distribution of tuberculosis severity is same for all 4 blood types).
+\\
+Alternative $(H_1)$: Tuberculosis severity and ABO blood types are \textit{not} independent, i.e., distribution of tuberculosis severity differs for at least one blood type.
+}
+
+\item[(b)] (\emph{1 mark}) Write down the likelihood function for $\mathbf{p}$ given the observed counts $\mathbf{x}$.
+
+\textcolor{blue}{
+There are 249 individuals into one of $3\times4=12$, so the observed counts follow a multinormal distribution:
+$$\mathbf X\sim \mathrm{Multinormal}(n,\mathbf{p}),\quad n=\sum_{i=1}^3 \sum_{j=1}^4 x_{ij}=249$$
+So:
+$$\mathcal L(\mathbf{p} \mid \mathbf{x})=\frac{249!}{\prod_i^3\prod_j^4 x_{ij}!}\prod_i^3\prod_j^4p_{ij}^{x_{ij}},\quad p_{ij}\ge 0,\sum_i^3\sum_j^4 p_{ij}=1.$$
+Using the observed counts we have:
+$$\boxed{\mathcal L(\mathbf{p} \mid \mathbf{x}) = \frac{249!}{7! \ 5! \ 3! \ 13! \ 27! \ 32! \ 8! \ 18! \ 55! \ 50! \ 7! \ 24!}p_{11}^{7} p_{12}^{5} p_{13}^{3} p_{14}^{13} p_{21}^{27} p_{22}^{32} p_{23}^{8} p_{24}^{18} p_{31}^{55} p_{32}^{50} p_{33}^{7} p_{34}^{24} .}$$
+}
+\end{itemize}
+
+\noindent Under the null hypothesis, $p_{ij} = p_{i \bullet} \times p_{\bullet j}$ for each $i$ and $j$, where $p_{i \bullet}$ is the overall proportion with tuberculosis severity level $i$ and $p_{\bullet j}$ is the overall proportion with blood type $j$.
+
+\begin{itemize}
+\item[(c)] (\emph{3 marks}) Show that under the null model the ML estimates of each $p_{i\bullet}$ and $p_{j \bullet}$ are given, respectively, by
+\begin{eqnarray*}
+\hat p_{i \bullet} = x_{i \bullet}/n \quad \text{ and } \quad \hat p_{\bullet j} = x_{\bullet j}/n \ ,
+\end{eqnarray*}
+where $x_{i\bullet}$ is the observed number of cases of tuberculosis severity $i$, $x_{\bullet j}$ is the observed number of cases of blood type $j$, and $n$ is the total sample size.  
+
+\textcolor{blue}{
+Under null hypothesis, $p_{ij}=p_{i \bullet}p_{\bullet j}$. So, ignoring the multinomial coefficient:
+$$\mathcal L_0\propto \prod_i^3\prod_j^4 (p_{i \bullet}p_{\bullet j})^{x_{ij}}=\prod_i^3 p_{i \bullet}^{x_{i \bullet}} \prod _j^4 p_{\bullet j}^{x_{\bullet j}}$$
+Where $x_{i \bullet} = \sum_j x_{ij}$ and $x_{\bullet j} = \sum_i x_{ij}$
+$$\implies \ell_0 = \sum_i^3x_{i \bullet} \log p_{i\bullet} + \sum_j^4x_{\bullet j} \log p_{\bullet j}$$
+Subject to $\sum_i^3 p_{i\bullet} = 1,\sum_j^4 p_{\bullet j} = 1$. By introducing Lagrange multipliers $\lambda,\gamma$:
+$$\mathcal L= \sum_i^3x_{i \bullet} \log p_{i\bullet} + \sum_j^4x_{\bullet j} \log p_{\bullet j} + \lambda \left( 1-\sum_i^3 p_{i\bullet} \right) + \gamma \left( 1-\sum_j^4 p_{\bullet j} \right)$$
+Derivatives:
+$$\partial_{p_{i\bullet}}\mathcal L = \frac{x_{i\bullet}}{p_{i\bullet}}-\lambda=0$$
+So, $p_{i\bullet}=x_{i\bullet}/\lambda$. Since $\sum_i x_{i\bullet} =n$ and $\sum_ip_{i\bullet} =1$, we obtain $\lambda = n$ so:
+$$\boxed{\hat p_{i\bullet} = \frac{x_{i \bullet}}{n}}$$
+\\
+Similarly:
+$$\partial_{p_{\bullet j}}\mathcal L = \frac{x_{\bullet j}}{p_{\bullet j}}-\gamma=0$$
+So, $p_{\bullet j}=x_{\bullet j}/\gamma$. Since $\sum_j x_{\bullet j} =n$ and $\sum_jp_{\bullet j} =1$, we obtain $\gamma = n$ so:
+$$\boxed{\hat p_{\bullet j} = \frac{x_{\bullet j}}{n}}$$
+}
+
+
+\item[(d)] (\emph{1 mark}) Using the results from part (c), or otherwise, what counts would we expect to see in each cell of the table if the null hypothesis is indeed true? 
+
+\textcolor{blue}{
+Under null, the expected count in each cell is $E_{ij} = np_{ij}^{(0)} = x_{i \bullet}x_{\bullet j}/n$, so our expected counts are:
+\begin{center}
+\begin{tabular}{l|rrrr}
+& \multicolumn{4}{c}{\underline{\ \ blood type \ \  }} \\
+tuberculosis severity & O & A & AB & B \\
+\hline
+moderate or advanced & 10.01 & 9.78 & 2.02 & 6.18 \\
+minimal & 30.38 & 29.70 & 6.14& 18.78\\
+not present & 48.61& 47.52& 9.83& 30.04\end{tabular}
+\end{center}
+}
+
+
+
+ \end{itemize}
+ 
+\noindent Under the alternative hypothesis, there are no restrictions on the cell proportions $p_{ij}$ (except that they must all sum to 1).
+
+\begin{itemize}
+\item[(e)] (\emph{1 mark}) State the ML estimates $\hat p_{ij}$ of each cell proportion  $p_{ij}$ under the alternative. (You do not have to prove that these are the MLEs).
+
+\textcolor{blue}{
+Under the alternative, the MLE of each cell probability is the cell proportion $\hat p_{ij} = x_{ij}/n$. Since $n=249$:
+$$(\hat p_{ij}) = \frac{1}{249}
+\begin{pmatrix}
+     7 & 5 & 3 & 13 \\
+ 27 & 32 & 8 & 18 \\
+ 55 & 50 & 7 & 24
+\end{pmatrix}$$
+So:
+\begin{table}[h!]
+\center
+\begin{tabular}{l|rrrr}
+& \multicolumn{4}{c}{\underline{\ \ blood type \ \  }} \\
+tuberculosis severity & O & A & AB & B \\
+\hline
+moderate or advanced & 0.0281 & 0.0201 & 0.0120 & 0.0522 \\
+minimal & 0.1084 & 0.1285  & 0.0321 & 0.0723 \\
+not present & 0.2209 & 0.2008 & 0.0281 & 0.0964 \end{tabular}
+\end{table}
+}
+
+\item[(f)] (\emph{2 marks}) Using your results from parts (b), (c) and (e), or otherwise, numerically evaluate the generalized likelihood ratio test statistic,
+$$
+\Lambda = \frac{\sup_{H_0} \mathcal L(\mathbf{p}|\mathbf{x})}{\sup_{H_1}\mathcal L(\mathbf{p}|\mathbf{x})} \ ,
+$$
+for testing the association between tuberculosis and blood type based on the observed counts in the table above. Also, numerically compute the transformation $-2 \log \Lambda$.
+
+\textcolor{blue}{
+Given $H_0,H_1$:
+\begin{align*}
+    \Lambda & =\prod_i^3\prod_j^4 \left( \frac{\hat p_{ij}^{(0)}}{\hat p_{ij}^{(1)}} \right)^{x_{ij}} \\
+    & =\prod_i^3\prod _j^4 \left( \frac{E_{ij}}{x_{ij}} \right)^{x_{ij}} \\
+    \log \Lambda & = \sum_i^3 \sum_j^4 x_{ij} \log \left( \frac{E_{ij}}{x_{ij}} \right)
+\end{align*}
+Evaluating numerically gives $\log \Lambda=-7.10621$, so $\Lambda \approx 0.00082$. Our transform $-2 \log \Lambda \approx 14.2124$. 
+}
+
+\item[(g)] (\emph{1 mark}) Using your results from part (d), or otherwise, compute Pearson's $\chi^2$ statistic,
+$$
+\sum_{{\rm cells \ } i,j} \frac{\left({\rm Observed}_{ij} - {\rm Expected}_{ij}\right)^2}{{\rm Expected}_{ij}} \ .
+$$ Is Pearson's $\chi^2$ statistic numerically close to the $-2 \log \Lambda$ statistic from part (f)? 
+
+\textcolor{blue}{
+Using $$
+\sum_{{\rm cells \ } i,j} \frac{\left({\rm O}_{ij} - {\rm E}_{ij}\right)^2}{{\rm E}_{ij}} \ ,
+$$
+Our $\chi^2$ is given by $\boxed{X^2=15.3696}$. Previously, the likelihood-ratio statistic was $-2 \log \Lambda = 14.2124$, so the difference is approximately $8.1\%$.
+}
+
+\item[(h)] (\emph{2 marks}) Carry out the hypothesis test by computing and interpreting a $p$-value, and state your conclusion in a way that is understandable to a population health scientist.
+
+\textcolor{blue}{
+We test $H_0$: Tuberculosis severity is independent of ABO blood type vs $H_1$: Tuberculosis severity is associated with ABO blood type. 
+\\
+We calculated that the Pearson statistic is $X^2 =15.3696$.
+\\
+Under $H_0$, this is distributed as $\chi_{(3-1)(4-1)}^2=\chi_6^2$, so the $p$-value is:
+$$p=\mathbb P(\chi_6^2 \ge 15.3696)\approx 0.0175$$
+If tuberculosis status and blood type were unrelated, there would be an approximate 1.75\% probability of observing a table at least this inconsistent with independence due to random sampling variations.
+\\
+Since $p<0.05$, we reject $H_0$, however this result would not be significant at $1\%$.  The sample provides statistically significant evidence that tuberculosis severity varies across ABO blood groups. This result shows association, not causation, i.e., this does not establish that blood type directly influences tuberculosis.
+}
+
+\end{itemize}
+
+\noindent Notice that one of the cells in the table contains only 3 counts. This may render the asymptotic $\chi^2$ distribution inaccurate for part (h). %Instead, we can consider Fisher's exact test.
+
+\begin{itemize}
+\item[(i)] (\emph{2 marks}) Using an alternative approach, or otherwise, re-do the analysis to account for the low counts in some of the cells. Does your conclusion from part (h) change?
+
+\textcolor{blue}{
+One of the cells contains only 3 counts, which also has an expectation of 2.02. To account for the small cell count, we can use a Monte Carlo test to avoid relying on asymptotic $\chi^2$.
+\\
+Using \texttt{R}:
+}
+
+\begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+              tb <- matrix(
+                  c(7, 5, 3, 13,
+                    27, 32, 8, 18,
+                    55, 50, 7, 24),
+                  nrow = 3,
+                  byrow = TRUE
+                )
+                
+                set.seed(1)
+                
+                chisq.test(
+                  tb,
+                  simulate.p.value = TRUE,
+                  B = 500000
+                )
+          \end{minted}
+
+Output:
+\begin{verbatim}
+    Pearson's Chi-squared test with simulated p-value (based on 5e+05 replicates)
+    data:  tb
+    X-squared = 15.37, df = NA, p-value = 0.01746
+\end{verbatim}
+
+\textcolor{blue}{
+The $p$-value for Monte Carlo (0.01746) is almost identical to the previous 0.0175. So, the conclusion does not change, however this approach accounts for the small cell count.
+}
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Question 4 (Weight gain in pigs) \hfill (10 marks)}
+A trial was conducted in Iowa, USA, examining the effects of vitamin B12 dietary supplements and antibiotics on weight gain in pigs. Twelve adult pigs were randomly divided into four groups (one using standard pig chow, one using pig chow with added vitamin B12, one using pig chow with added antibiotics, and one using pig chow with {\it both} added vitamin B12 and antibiotics). After one week of feeding, the pigs were weighed and their weight gain (in grams) was recorded. The data are plotted below:
+
+\begin{center}
+\includegraphics[height=8cm, trim = {0 0 0 0cm}, clip]{Screenshot 2026-10-22 at 12.20.59.png}
+\end{center}
+
+\noindent We can model the weight gains $\{Y_{jki}\}$ using a two-way ANOVA with interactions:
+$$
+Y_{jki} = \mu + \alpha_j + \beta_k + \delta_{jk} + \epsilon_{jki} \ ,
+$$
+where $j=1,2$ denotes the level of factor $A$ (antibiotics), $k=1,2$ denotes the level of factor $B$ (vitamin B12), and $i=1,2,3$ indexes the observations in each group. Assume that the errors $\epsilon_{jki} \stackrel{\rm iid}{\sim} \mathcal N(0,\sigma^2)$ across all $j,k$ and $i$. The common variance $\sigma^2$ is taken to be unknown.
+
+\bigskip
+
+\noindent If we parametrize this model using the contrast constraints, 
+$$
+\alpha_1 = 0, \ \beta_1 = 0 \quad \text{and} \quad \delta_{1k} = \delta_{j1} = 0 \text{ for } j,k=1,2,
+$$
+then $\mu$ can then be interpreted as the mean of the baseline group with no antibiotics and no vitamin B12, $\alpha_2$ is the mean change from adding antibiotics only, $\beta_2$ is the mean change from adding vitamin B12 only, and the interaction $\delta_{22}$ is additional mean change from adding both antibiotics and vitamin B12 simultaneously.
+
+\begin{itemize}
+\item[(a)] 
+(\emph{3 marks}) Show that under the contrast constraints the MLEs for each parameter are
+\begin{eqnarray*}
+\hat \mu &=& \overline{Y}_{1 1 \bullet} \ , \\
+\hat \alpha_2 &=& \overline{Y}_{21 \bullet} - \overline{Y}_{11 \bullet} \ , \\
+\hat \beta_2 &=& \overline{Y}_{12 \bullet} - \overline{Y}_{11 \bullet} \ ,\\
+\hat \delta_{22} &=& \overline{Y}_{22 \bullet} - \overline{Y}_{21\bullet} - \overline{Y}_{12 \bullet} + \overline{Y}_{11\bullet} \ .
+\end{eqnarray*}
+
+\textcolor{blue}{
+For our model $Y_{jki}=\mu + \alpha_j + \beta_k + \delta_{jk} + \varepsilon_{jki}$ under constraints $\alpha_1 = \beta_1 = 0$ and $\delta_{1k}=\delta_{j1}=0$, the expected weight gains are:
+\\
+\begin{eqnarray*}
+\mathbb E[Y_{11i}] &=& \mu \, \\
+\mathbb E[Y_{21i}] &=& \mu + \alpha_2 \ , \\
+\mathbb E[Y_{12i}] &=& \mu + \beta_2 \ ,\\
+\mathbb E[Y_{22i}] &=& \mu + \alpha_2 + \beta_2 + \delta_{22} \ .
+\end{eqnarray*}
+\\
+For three independent observations in the four groups, we have likelihood:
+$$\mathcal L = \prod_j^2\prod_k^2\prod_i^3 (2\pi\sigma^2)^{-1/2} \exp \left[ - \frac{1}{2\sigma^2} (Y_{jki} - m_{jk})^2\right]$$
+Where $m_{jk} = \mathbb E[Y_{jki}]$
+$$\implies \ell = -6 \log (2\pi\sigma^2) - \frac{1}{2\sigma^2} \sum_j^2 \sum_k^2 \sum_i^3 (Y_{jki}-m_{jk})^2$$
+For some $\sigma^2>0$, maximising $\ell$ effectively minimises RSS, so:
+$$\mathrm{RSS} = \sum_j^2\sum_k^2\sum_i^3 (Y_{jki}-m_{jk})^2$$
+To find our MLE:
+$$\partial_{m_{jk}}\mathrm{RSS} = -2\sum_i^3 (Y_{jki} - m_{jk})$$
+Letting this equal zero, we have:
+$$\hat m_{jk} = \overline Y_{jk\bullet} = \frac{1}{3}\sum_i^3 Y_{jki}.$$
+Our second derivative is $6>0$, so this minimises RSS and maximises likelihood. Under the contrast constraints, the fitted group means satisfy:
+\begin{eqnarray*}
+\hat\mu &=& \overline Y_{11\bullet}\, \\
+\hat\mu + \hat\alpha_2 &=& \overline Y_{21\bullet} \ , \\
+\hat\mu + \hat\beta_2 &=& \overline Y_{12\bullet}\ ,\\
+\hat\mu + \hat\alpha_2 + \hat\beta_2 + \hat\delta_{22} &=& \overline Y_{22\bullet} \ .
+\end{eqnarray*}
+Where rearranging gives us the following result:
+\begin{eqnarray*}
+\hat \mu &=& \overline{Y}_{1 1 \bullet} \ , \\
+\hat \alpha_2 &=& \overline{Y}_{21 \bullet} - \overline{Y}_{11 \bullet} \ , \\
+\hat \beta_2 &=& \overline{Y}_{12 \bullet} - \overline{Y}_{11 \bullet} \ ,\\
+\hat \delta_{22} &=& \overline{Y}_{22 \bullet} - \overline{Y}_{21\bullet} - \overline{Y}_{12 \bullet} + \overline{Y}_{11\bullet} \ .
+\end{eqnarray*}
+}
+
+\newpage
+\item[(b)] (\emph{2 marks}) Show that the following sum-of-squares decomposition holds:
+$$
+{\rm SS}_{\rm Total} = {\rm SS}_{A} + {\rm SS}_{B} + {\rm SS}_{AB} + {\rm SS}_{\rm residual} \ ,
+$$
+where 
+\begin{eqnarray*}
+{\rm SS}_{\rm Total} &=& \sum_{jki}(Y_{jki} - \overline{Y}_{\bullet\bullet\bullet})^2 \ \text{ is the overall sum-of-squares ignoring groups,} \\
+{\rm SS}_{A} &=& \sum_{jki} (\overline Y_{j\bullet\bullet} - \overline{Y}_{\bullet\bullet\bullet})^2 \ \text{ is the sum-of-squares between levels of factor } A, \\
+{\rm SS}_{B} &=& \sum_{jki} (\overline Y_{\bullet k \bullet} - \overline{Y}_{\bullet\bullet\bullet})^2 \ \text{ is the sum-of-squares between levels of factor } B, \\
+{\rm SS}_{AB} &=& \sum_{jki} (\overline{Y}_{j k \bullet} - \overline{Y}_{j\bullet\bullet} - \overline{Y}_{\bullet k \bullet} + \overline{Y}_{\bullet\bullet\bullet})^2 \ \text{ is the interaction sum-of-squares,} \\
+{\rm SS}_{\rm residual} &=& \sum_{jki} (Y_{jki} - \overline{Y}_{jk \bullet})^2 \  \text{ is the residual sum-of-squares within groups.}
+\end{eqnarray*}
+
+\noindent \emph{Hint: Start with the following identity:}
+$$
+Y_{jki} - \overline{Y}_{\bullet\bullet\bullet} = (Y_{jki} - \overline{Y}_{jk \bullet}) + (\overline Y_{j\bullet \bullet} - \overline{Y}_{\bullet \bullet \bullet}) + (\overline Y_{\bullet k \bullet} - \overline{Y}_{\bullet \bullet \bullet}) + (\overline{Y}_{j k \bullet} - \overline{Y}_{j\bullet \bullet} - \overline{Y}_{\bullet k \bullet} + \overline{Y}_{\bullet \bullet \bullet})
+$$
+
+\textcolor{blue}{
+Using:
+$$
+Y_{jki} - \overline{Y}_{\bullet\bullet\bullet} = (Y_{jki} - \overline{Y}_{jk \bullet}) + (\overline Y_{j\bullet \bullet} - \overline{Y}_{\bullet \bullet \bullet}) + (\overline Y_{\bullet k \bullet} - \overline{Y}_{\bullet \bullet \bullet}) + (\overline{Y}_{j k \bullet} - \overline{Y}_{j\bullet \bullet} - \overline{Y}_{\bullet k \bullet} + \overline{Y}_{\bullet \bullet \bullet})
+$$
+For simplicity sake let us define:
+\begin{eqnarray*}
+    R_{jki} &=& Y_{jki} - \overline Y_{jk\bullet} \ , \\
+    A_j &=& \overline Y_{j\bullet\bullet} - \overline Y_{\bullet\bullet\bullet} \ , \\
+    B_k &=& \overline Y_{\bullet k \bullet} - \overline Y_{\bullet \bullet \bullet} \ , \\
+    I_{jk} &=& \overline Y_{jk\bullet} - \overline Y_{j\bullet\bullet} - \overline Y_{\bullet k \bullet} + \overline Y_{\bullet \bullet \bullet}
+\end{eqnarray*}
+So: $Y_{jki} - \overline Y_{\bullet\bullet\bullet}=R_{jki}+A_j + B_k + I_{jk}$
+\\
+Now, our $\mathrm{SS_{Total}}$ becomes:
+$$\mathrm{SS_{Total}}=\sum_{jki} (Y_{jki}-\overline Y_{\bullet\bullet\bullet})^2=\sum_{jki} (R_{jki}+A_j+B_j+I_{jk})^2$$
+$$ = \sum_{jki}R^2_{jki}+\sum_{jki}A_j^2 + \sum_{jki}B_k^2 + \sum_{jki}I_{jk}^2 + 2\sum_{jki}(R_{jki}(A_j + B_k + I_{jk}) + A_j(B_k+I_{jk})+B_kI_{jk}),$$
+$$ = \mathrm{SS}_{\mathrm{Total}}
+=\mathrm{SS}_A+\mathrm{SS}_B
++\mathrm{SS}_{AB}+\mathrm{SS}_{\mathrm{residual}} +2\sum_{jki}(R_{jki}(A_j + B_k + I_{jk}) + A_j(B_k+I_{jk})+B_kI_{jk}).$$
+We need to show that our cross product terms cancel to 0. Starting with residuals:
+$$\sum_i R_{jki}=\sum_i(Y_{jki}-\overline Y_{jk\bullet}) = 0.$$
+Since $A_j,B_k,I_{jk}$ are constant w.r.t. $i$:
+$$\sum_{jki}R_{jki}A_j = \sum_{jk}A_j \sum_i R_{jki}=0,$$
+$$\sum_{jki}R_{jki}B_k = \sum_{jk}B_k \sum_i R_{jki}=0,$$
+$$\sum_{jki}R_{jki}I_{jk} = \sum_{jk}I_{jk} \sum_i R_{jki}=0.$$
+So these terms cancel. Our AB, AI, BI terms are as follows:
+$$\sum_{jki}A_jB_k = 3\sum_j^2 \sum_k^2 A_jB_k = 3 \left( \sum_jA_j \right)\left( \sum_kB_k \right) .$$
+By definition $\sum_jA_j = \sum_j(\overline Y_{j\bullet\bullet} - \overline Y_{\bullet\bullet\bullet})=0$, similarly $\sum_kB_k=0$, so $\sum_{jki}A_jB_k=0$. Our results are similar for AI/BI. So,
+\begin{align*}
+\mathrm{SS}_{\mathrm{Total}}
+={}&
+\underbrace{\sum_{jki}
+(\overline{Y}_{j\bullet\bullet}
+-\overline{Y}_{\bullet\bullet\bullet})^2}_{\mathrm{SS}_A}\\
+&+\underbrace{\sum_{jki}
+(\overline{Y}_{\bullet k\bullet}
+-\overline{Y}_{\bullet\bullet\bullet})^2}_{\mathrm{SS}_B}\\
+&+\underbrace{\sum_{jki}
+(\overline{Y}_{jk\bullet}
+-\overline{Y}_{j\bullet\bullet}
+-\overline{Y}_{\bullet k\bullet}
++\overline{Y}_{\bullet\bullet\bullet})^2}_{\mathrm{SS}_{AB}}\\
+&+\underbrace{\sum_{jki}
+(Y_{jki}-\overline{Y}_{jk\bullet})^2}_{\mathrm{SS}_{\mathrm{residual}}}.
+\end{align*}
+Therefore,
+\[
+\boxed{
+\mathrm{SS}_{\mathrm{Total}}
+=\mathrm{SS}_A+\mathrm{SS}_B
++\mathrm{SS}_{AB}+\mathrm{SS}_{\mathrm{residual}}
+}
+\]
+}
+
+\item[(c)] (\emph{1 mark}) Briefly explain why the residual sum-of-squares has distribution given by 
+$$
+\frac{{\rm SS}_{\rm residual}}{\sigma^2} \sim \mbox{\Large$\chi$}^2_{\scriptscriptstyle df_{\rm residual}} \ ,
+$$
+where $ df_{\rm residual} = JK(r-1) = 8 $. [Here, $J=2$ is the number of levels of factor $A$, $K=2$ is the number of levels of factor $B$, and $r=3$ is the number of replications in each group.] \\
+
+\textcolor{blue}{
+Since errors are independent and normally distributed - $\varepsilon_{jki} \stackrel{\rm iid}{\sim} \mathcal N(0,\sigma^2)$, standardised within-group SSE follows a $\chi^2$ distribution. Each of $JK=4$ groups contributed $r-1=2$ degrees of freedom, hence:
+$$
+\boxed{\frac{{\rm SS}_{\rm residual}}{\sigma^2} \sim \mbox{\Large$\chi$}^2_{8}} \ ,
+$$
+}
+
+\item[(d)] (\emph{1 mark}) Briefly argue why the residual sum-of-squares ${\rm SS}_{\rm residual}$ is independent of the interaction sum-of-squares ${\rm SS}_{ AB}$.
+
+\textcolor{blue}{
+Since errors are iid, and balanced two-way ANOVA ensures residual / interaction components are orthogonal, Cochran's theorem implies that corresponding sum of squares are independent. 
+}
+
+\end{itemize}
+
+\noindent Using similar calculations to part (c), it also can be shown that under the null hypothesis $H_0:\text{all interactions } \delta_{jk} = 0$, the interaction sum-of-squares has distribution given by 
+$$\frac{{\rm SS}_{AB}}{\sigma^2} \sim \mbox{\Large$\chi$}^2_{\scriptscriptstyle df_{AB}} \ ,$$ 
+where $df_{AB} = (J-1)(K-1) = 1$. 
+\begin{itemize}
+\item[(e)] (\emph{1 mark})
+Using parts (c), (d) and the above result, or otherwise, argue why the null distribution of the so-called $F$-ratio,
+$$
+F = \frac{{\rm MS}_{AB}}{{\rm MS}_{\rm residual}} := \frac{{\rm SS}_{AB}/df_{AB}}{{\rm SS}_{\rm residual}/df_{\rm residual}} \ ,
+$$
+is an $\mathcal{F}$ distribution with numerator degrees-of-freedom $df_{AB}$ and denominator degrees-of-freedom $df_{\rm residual}$.
+
+\textcolor{blue}{
+Under $H_0:\delta_{jk}=0$, we are given:
+$$\frac{\mathrm{SS}_{AB}}{\sigma^2} \sim \chi_1^2, \qquad \frac{\mathrm{SS_{residual}}}{\sigma^2}\sim \chi^2_8$$
+By (d) these two SS are independent, so by definition of $\mathcal F$ distribution, if $U\sim \chi_{d_1}^2,V\sim \chi_{d_2}^2$, then $(U/d_1)/(V/d_2)\sim \mathcal F_{d_1,d_2}$. So under $H_0$:
+\begin{align*}
+    F &= \frac{\mathrm{SS}_{AB} / df_{AB}}{\mathrm{SS_{residual}} / df_{\mathrm{residual}}} \\
+    &= \frac{(\mathrm{SS}_{AB} / \sigma^2)/1}{(\mathrm{SS_{residual}} / \sigma^2)/8} \\
+    &\sim \mathcal F_{1,8}.
+\end{align*}
+So, the $F$ ratio follows an $\mathcal F$-distribution w/ 1 numerator df and 8 denominator df under null.
+}
+\end{itemize}
+
+\bigskip
+
+\noindent A partially-complete two-way ANOVA table for the pigs weight dataset is given below:
+\begin{center}
+\begin{tabular}{lrrrrr}
+Source & df & \hspace{5mm} SS & \hspace{5mm} MS & \hspace{5mm} F & \hspace{5mm} P \\ \hline
+VitaminB12 & 1 & 218700 & {\color{white} 218700} & {\color{white} 60.33} &  {\color{white} $< 0.0001 $}\\
+Antibiotics & 1 & 19200 & {\color{white} 19200} & {\color{white} 5.30} & {\color{white} $\approx 0.05$} \\
+VitaminB12:Antibiotics & {\color{white} 1} & {\color{white} 172800} &  {\color{white} 172800} & {\color{white} 47.67} & {\color{white} $< 0.0005$}\\
+Residuals & {\color{white} 8} & 29000 & {\color{white} 3625} &  &  \\
+\hline
+Total & 11 & 439700
+\end{tabular}
+\end{center}
+
+\medskip
+
+\begin{itemize}
+\item[(f)] (\emph{2 marks}) Using your results from parts (b) and (e), or otherwise, complete the above ANOVA table. Hence, summarise the main finding(s) of this experiment and write a short conclusion.
+
+\textcolor{blue}{
+Our ANOVA table is as follows:
+\begin{center}
+\begin{tabular}{lrrrrr}
+Source & df & \hspace{5mm} SS & \hspace{5mm} MS & \hspace{5mm} F & \hspace{5mm} P \\ \hline
+VitaminB12 & 1 & 218700 & {218700} & {60.33} &  {$< 0.0001 $}\\
+Antibiotics & 1 & 19200 & {19200} & {5.30} & {$\approx 0.05$} \\
+VitaminB12:Antibiotics & {1} & {172800} &  {172800} & {47.67} & {$< 0.0005$}\\
+Residuals & {8} & 29000 & {3625} &  &  \\
+\hline
+Total & 11 & 439700
+\end{tabular}
+\end{center}
+Our findings are as follows: at 5\% significance, Vitamin B12: $p<0.0001<0.05$ indicating a statistically significant effect on weight gain. Antibiotics: $p\approx 0.05036>0.05$ indicating insufficient evidence of a main effect at 5\% level. Interaction: $p<0.0005 < 0.05$ indicating statistically significant interaction between vitamin B12 and antibiotics. To conclude, there's strong evidence that B12 and antibiotics interact in their effect on pig weight gain, suggesting that one supplement depends on whether another is administered.
+}
+
+\end{itemize}
+
+\medskip
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Question 5 (STAT2904 only) \hfill (10 marks)}
+
+Let $X_1, X_2, \ldots, X_n$ be iid random variables from a Pareto distribution with pdf
+$$
+f(x \,|\,  \theta, \nu) = \begin{cases} 
+\frac{\theta \nu^\theta }{x^{\theta+1}} \ , & x \ge \nu \ , \\
+0 \ , & \text{otherwise} \ ,
+\end{cases}
+$$
+where $\theta, \nu > 0$ are two unknown parameters.
+
+\begin{itemize}
+    \item[(a)]  (\emph{4 marks}) Find the MLEs for $\theta$ and $\nu$
+
+    \textcolor{blue}{
+    Let $X_1,\dots , X_n \stackrel{\rm iid}{\sim} \mathrm{Pareto}(\theta,\nu)$, likelihood is given by:
+    \begin{align*}
+        \mathcal L(\theta,\nu \mid \mathbf{x} ) & = \prod_i^n \frac{\theta\nu^\theta}{x_i^{\theta+1}} \mathbb{I}(x_i \ge \nu) \\
+        & = \theta^n \nu^{n\theta} \prod_i^n x_i^{-(\theta+1)} \mathbb I (0\le \nu \le x_{(1)}),
+    \end{align*}
+    Where $x_{(1)} = \min\{x_1,\dots,x_n\}$, so log-likelihood:
+    $$\ell(\theta,\nu) = n\log \theta + n\theta\log \nu - (\theta+1)\sum_i^n \log x_i$$
+    Our MLEs can be given by the following:
+    $$\partial_\nu \ell = \frac{n\theta}{\nu}>0$$
+    Since $\ell$ is increasing in $\nu$, it's maximised at $\nu = x_{(1)}$, so
+    $$\boxed{\hat\nu = X_{(1)} = \min \{X_1,\dots ,X_n\}}$$
+    For $\theta$, substituting $\nu = x_{(1)}$:
+    $$\partial_\theta \ell = \frac{n}{\theta} + n \log x_{(1)} - \sum_i^n \log x_i = 0$$
+    $$\ \boxed{\hat\theta = \frac{n}{\sum_i^n \log \left(\frac{X_i}{X_{(1)}}\right)}}$$
+    Check maximum:
+    $$\partial_{\theta\theta}^2\ell = -n/\theta^2 < 0$$
+    }
+    
+    \item[(b)] (\emph{1 mark}) If it is given to you that $\theta = 1$, does that change the MLE for $\nu$?
+
+    \textcolor{blue}{
+    The MLE remains unchanged when $\theta=1$, our score is $\partial_\nu \ell = n/\nu > 0$. It is still maximised when $\hat \nu$ is $x_{(1)}$, so MLE is not affected by $\theta$. 
+    }
+    
+    \item[(c)] (\emph{5 marks}) Using parts (a) and (b), or otherwise, construct a generalized likelihood ratio test (GLRT) for testing
+    $$
+    H_0: \theta = 1,\  \nu \text{ unknown \quad versus } \quad H_1: \theta \ne 1,\ \nu \text{ unknown},
+    $$
+    and show that it reduces to a test based on either small or large values of the statistic $T(\mathbf{X})$ given by
+    $$
+    T(\mathbf{X}) = \log \left[ \frac{\prod_{i=1}^n X_i}{(\min X_i)^n}\right] \ .
+    $$
+
+    \textcolor{blue}{
+    Our generalised likelihood ratio is:
+    $$\Lambda(\mathbf{X}) = \frac{\displaystyle\sup_{H_0} \mathcal L(1,\nu \mid \mathbf{X})}{\displaystyle\sup_{H_1} \mathcal L(\theta,\nu \mid \mathbf{X})}$$
+    Under $H_0$, $\theta=1$, and from part (b), $\hat\nu_0 = x_{(1)}$, so 
+    $$\sup_{H_0}\mathcal L = x_{(1)}^n\prod_i^n x_i^{-2}$$
+    From part (a), the MLEs are given by:
+    $$\hat\nu = x_{(1)},\qquad \hat\theta = \frac{n}{\log\left[ \frac{\prod_i^n x_i}{x_{(1)}^n} \right]} = \frac{n}{T(\mathbf{x})}$$
+    So our likelihood under $H_1$:
+    \begin{align*}
+        \sup_{H_1} \mathcal L  & = \left( \frac{n}{T(\mathbf X)} \right)^n x_{(1)}^{n^2/T(\mathbf X)}\prod_i^n x_i ^{-(n/T(\mathbf X) + 1)}, \\
+        & = \left( \frac{n}{T(\mathbf X)} \right)^n \exp(-n)\prod_i^n x_{i}^{-1},
+    \end{align*}
+    Combining the results:
+    \begin{align*}
+        \Lambda(\mathbf X) & = \frac{x_{(1)}^n\prod_i^n x_i^{-2}}{\left( \frac{n}{T(\mathbf X)} \right)^n \exp(-n)\prod_i^n x_{i}^{-1}}, \\
+         & = \left( \frac{T(\mathbf X)}{n} \right)^n \exp(n) \frac{x_{(1)}^n}{\prod_i^n x_i}, \\
+         & = \left( \frac{T(\mathbf X)}{n} \right)^n \exp(n-T(\mathbf X))
+    \end{align*}
+    Equivalently:
+    $$-2\log \Lambda = 2\left[ T(\mathbf X) - n - n\log \left( \frac{T(\mathbf X)}{n} \right) \right].$$
+    The GLRT rejects $H_0$ for sufficiently small $\Lambda$, so as calculated previously:
+    \begin{align*}
+        \log \Lambda & = n\log \left( \frac{T(\mathbf X)}{n} \right) + n - T(\mathbf X) \\
+        \implies \partial _T(\log \Lambda)& = \frac{n}{T(\mathbf X)}-1
+    \end{align*}
+    If $T<n$, our $\partial _T(\log \Lambda)>0$, and likewise, if $T>n$, then $\partial _T(\log \Lambda) < 0$. If $T=n$, $\partial _T(\log \Lambda)=0$.
+    So, the GLRT is:
+    $$\boxed{\Lambda(\mathbf X) = \left( \frac{T(\mathbf X)}{n} \right)^n \exp(n-T(\mathbf X)), \quad T(\mathbf X) = \log \left[ \frac{\prod_{i=1}^n X_i}{(\min X_i)^n}\right]}$$
+    Since $\Lambda$ increases for $T<n$ and decreases for $T>n$, rejecting sufficiently small $\Lambda$ is equivalent to rejecting when $T(\mathbf X)<c_1 \cup T(\mathbf X) > c_2$ where $c_1<n<c_2$.
+    }
+    
+\end{itemize}
+To finish specifying this test, we need to set the critical values for $T(\mathbf{X})$ that determine what is ``too small" or ``too large". However, the distribution of $T(\mathbf{X})$ is too difficult to derive analytically. Instead, we can use simulations to help us find these critical values.
+
+\noindent {\bf STAT2904 Bonus Questions (5 marks)}:
+\begin{itemize}
+    \item[(d)](\emph{2 marks}) For a sample size of $n=25$, say, simulate one set of observations $x_1, x_2, \ldots, x_{25}$ from the Pareto distribution with $\theta = 1$ and $\nu = 2.1$. From this realisation, compute the value of the observed test statistic
+        $$
+    T(\mathbf{x}) = \log \left[ \frac{\prod_{i=1}^{25} x_i}{(\min x_i)^{25}}\right] \ .
+    $$
+
+    \textcolor{blue}{
+    Simulating $n=25$ iid observations from Pareto distribution with $\theta = 1,\nu = 2.1$ can be done as follows, by letting our $X_i = \nu (1-U_i)^{-1/\theta}$ where $U_i\sim\mathrm{Uniform}(0,1)$.
+    }
+
+    \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+        set.seed(1)
+
+        n <- 25
+        theta <- 1
+        nu <- 2.1
+        
+        u <- runif(n)
+        x <- nu * (1 - u)^(-1/theta)
+        
+        T_obs <- sum(log(x / min(x)))
+        T_obs
+    \end{minted}
+
+    \textcolor{blue}{
+    We retrieve a value of $T(\mathbf X) \approx 26.7191$.
+    }
+    
+    \item[(e)] (\emph{1 mark}) Repeat the simulation setting from part (d) 10,000 times, each time computing and saving the observed test statistic $T(\mathbf{x})$
+
+    \textcolor{blue}{
+    Repeating the simulation 10,000 times, we have the 10,000 test statistics saved and plotted as follows:
+    }
+    
+    \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+    set.seed(1)
+
+    n <- 25
+    theta <- 1
+    nu <- 2.1
+    B <- 10000
+    
+    T_sim <- replicate(B, {
+      u <- runif(n)
+      x <- nu * (1 - u)^(-1/theta)
+      sum(log(x / min(x)))
+    })
+    hist(T_sim, breaks = 50,
+         main = "Sampling Distribution of T under H0",
+         xlab = "T(x)",
+         col = "lightblue")
+    \end{minted}
+
+    \begin{center}
+    \includegraphics[height=7cm, trim = {0 0 0 0cm}, clip]{plot.png}
+    \end{center}
+    
+    \item[(f)] (\emph{1 mark}) Estimate the upper and lower 2.5\%-tiles of the distribution of $T(\mathbf{X})$ using the simulated values from part (e). 
+
+    \textcolor{blue}{
+    Using \texttt{quantile(T\_sim, probs = c(0.025, 0.975))}, we get (15.3725, 34.2262) respectively.
+    }
+    
+    \item[(g)] (\emph{1 mark}) Investigate numerically how the cutoff values from part (f) changes if you set the nuisance parameter $\nu$ to another value (e.g., try $\nu = 1.3,\ 2.7,\ 3.4,$ etc...)
+
+    \textcolor{blue}{
+    Using the following simulation:
+    }
+
+    \begin{minted}[frame=lines, linenos, fontsize = \footnotesize]{r}
+    set.seed(1)
+
+    n <- 25
+    theta <- 1
+    B <- 10000
+    
+    nu_values <- c(1.3, 2.1, 2.7, 3.4)
+    
+    results <- sapply(nu_values, function(nu) {
+      T_sim <- replicate(B, {
+        u <- runif(n)
+        x <- nu * (1 - u)^(-1/theta)
+        sum(log(x / min(x)))
+      })
+    
+      quantile(T_sim, probs = c(0.025, 0.975))
+    })
+    
+    colnames(results) <- paste0("nu = ", nu_values)
+    round(results, 3)
+    \end{minted}
+
+    \textcolor{blue}{
+    We achieve the following results:
+    \begin{center}
+    \begin{tabular}{lrrrr}
+    \hline
+    Percentile & $\nu = 1.3$ & $\nu = 2.1$ & $\nu = 2.7$ & $\nu = 3.4$ \\
+    \hline
+    $2.5\%$  & 15.372 & 15.383 & 15.325 & 15.369 \\
+    $97.5\%$ & 34.226 & 34.714 & 34.262 & 34.433 \\
+    \hline
+    \end{tabular}
+    \end{center}
+    We can then conclude that changing $\nu$ does not have any effect on the theoretical critical values of the test statistic, meaning we can simulate the null distribution using any convenient $\nu >0$ without affecting our hypothesis test.
+    }
+    
+    \end{itemize}
+    
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\newpage
+\section*{Question 6 (Bonus Question for all students) \hfill [4 marks]}
+\noindent In some applied scenarios, it may be more realistic for the measurement variability to increase as the measurement itself increases. For example, an experimenter might take more care when measuring the size of a smaller unit (say, 1cm in length) but less care when measuring the size of a larger unit (say, 10cm in length). Instead of using a $\mathcal N(\mu, \sigma^2)$ distribution to model such measurements, one may consider the model $\mathcal N(\mu, \mu^2)$ in which the variance increases with the mean. 
+
+\medskip
+
+\noindent Let $X_1, X_2, \ldots, X_n \stackrel{\rm iid}{\sim} \mathcal N(\mu, \mu^2)$, where the mean $\mu >0$ is an unknown parameter.
+
+\begin{itemize}
+	\item[(a)] (\emph{2 marks}) Suggest a pivot transformation for this problem.
+
+    \textcolor{blue}{
+    Given $X_1,\dots,X_n \stackrel{\rm iid}{\sim} \mathcal N(\mu,\mu^2)$ with $\mu > 0$, then $\bar X \sim \mathcal N \left(\mu , \frac{\mu^2}{n} \right)$. By standardising the sample mean, gives us:
+    $$Z = \frac{\bar X - \mu}{\mu/\sqrt n} = \sqrt n \left( \frac{\bar X}{\mu} - 1 \right) \sim \mathcal N(0,1).$$
+    Since our distribution of $Z$ is not dependent on $\mu$, $Z$ itself is a pivot.
+    }
+    
+	\item[(b)] (\emph{2 marks}) Using your result from part (a), or otherwise, explain how a $90\%$ confidence interval for $\mu$ can be constructed based on the observations $X_1, X_2, \ldots, X_n$.
+
+    \textcolor{blue}{
+    Given our pivotal quantity $Z = \sqrt n(\bar X - \mu)/\mu \sim \mathcal N(0,1)$, to construct a 90\% CI for \mu, we use $z_\alpha = \pm 1.645$, thus:
+    $$\mathbb P \left( -1.645 \le \frac{\sqrt n (\bar X - \mu )}{\mu} \le 1.645 \right) =0.90$$
+    Since $\mu>0$, no need to reverse inequalities:
+    \begin{align*}
+        -1.645 & \le \sqrt n \left( \frac{\bar X}{\mu} - 1 \right) \le 1.645, \\
+        1 - \frac{1.645}{\sqrt n} & \le \frac{\bar X}{\mu} \le 1 + \frac{1.645}{\sqrt n}, \\
+        \frac{\bar X}{ 1 + 1.645/\sqrt n} & \le \mu \le \frac{\bar X}{ 1 - 1.645/\sqrt n}
+    \end{align*}
+    For $n\ge 3$, our 90\% CI for $\mu$ based on $\bar x$ is:
+    $$\boxed{\left( \frac{\bar x}{1 + 1.645/\sqrt n} , \frac{\bar x}{1 - 1.645/\sqrt n} \right)}$$
+    }
+    
+\end{itemize}
+
+\end{document}

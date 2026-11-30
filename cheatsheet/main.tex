@@ -1,0 +1,1319 @@
+\documentclass[a4paper,twoside,8pt]{extarticle}
+
+% ---------- Page geometry ----------
+\usepackage[a4paper,margin=0.8cm,columnsep=0.6cm]{geometry}
+
+% ---------- Multi-column layout ----------
+\usepackage{multicol}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\setlength{\columnseprule}{0.3pt}
+\newcommand{\bigO}{\mathcal{O}}
+
+
+
+
+% ---------- Filler text ----------
+\usepackage{lipsum}
+
+% ---------- Background image (full page, grayscale, 50% opacity) ----------
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{transparent}
+
+% Name of your (already grayscale) background image.
+%\newcommand{\bgimage}{9446.png}
+
+\newcommand{\se}{\mathrm{se}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\score}{\mathcal{U}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\lik}{\mathcal{L}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\cov}{\mathrm{cov}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\bias}{\mathrm{bias}}
+\newcommand{\Xs}{X_1,\dots,X_n}
+
+% ---------- Very compact vertical spacing ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\setlength{\abovedisplayskip}{0.4pt}
+\setlength{\belowdisplayskip}{0.4pt}
+\setlength{\abovedisplayshortskip}{0pt}
+\setlength{\belowdisplayshortskip}{0pt}
+\setlength{\jot}{0pt}
+
+\setlength{\multicolsep}{1pt}
+\raggedcolumns
+
+% Slightly tighter text line spacing
+\linespread{0.95}
+
+
+% ---------- Compact section headings ----------
+\usepackage{titlesec}
+\titlespacing{\section}{0pt}{1pt}{0.4pt}
+\titleformat{\section}{\normalfont\bfseries\large}{}{0pt}{}
+\titlespacing{\subsection}{0pt}{1pt}{1pt}
+\titleformat{\subsection}{\normalfont\bfseries}{}{0pt}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\pagestyle{empty}
+
+\begin{document}
+
+% ================= PAGE 1 (front) =================
+\begin{multicols}{3}
+
+% =========================================================
+% WEEK 1 -- LECTURES 1--2
+% Sampling distributions / estimators
+% =========================================================
+\footnotesize
+
+\textbf{Week 1}
+
+\textbf{Random sample/statistic:}
+$\Xs\overset{\mathrm{iid}}{\sim}F$.
+Any $T(\Xs)$ is a \textit{statistic}; its distribution is its
+\textit{sampling distribution}.
+
+\textbf{Normal sample:}
+If $\Xs\overset{\mathrm{iid}}{\sim}\N(\mu,\sigma^2)$, then
+$\bar X\sim\N(\mu,\sigma^2/n)$,
+$S^2=(n-1)^{-1}\sum_i(X_i-\bar X)^2$,
+$\frac{(n-1)S^2}{\sigma^2}\sim\chi^2_{n-1}$ and
+$\bar X\perp S^2$.
+
+\textbf{Method of moments:}
+$m_k=n^{-1}\sum_iX_i^k$,
+$\alpha_k(\theta)=\E_\theta(X^k)$.
+For $d$ parameters solve
+$m_k=\alpha_k(\theta)$, $k=1,\dots,d$.
+
+$\bias(T;\psi(\theta))=\E_\theta T-\psi(\theta)$.
+Unb. iff $\E_\theta T=\psi(\theta)$ $\forall\theta$.
+
+$\MSE(T;\psi)=\E_\theta[(T-\psi)^2]
+=\Var_\theta(T)+\bias(T;\psi)^2$.
+
+\textbf{Consistency:}
+
+$T_n\xrightarrow{\PP}\psi(\theta)$ iff
+$\forall\varepsilon>0$,
+$\PP_\theta(|T_n-\psi(\theta)|>\varepsilon)\to0$.
+$\MSE(T_n;\psi)\to0\Rightarrow
+T_n\xrightarrow{\PP}\psi(\theta)$.
+
+\textbf{Cont. mapping:}
+$T_n\xrightarrow{\PP}\theta$, $g$ cont.
+$\Rightarrow g(T_n)\xrightarrow{\PP}g(\theta)$.
+
+
+% =========================================================
+% WEEK 2 -- LECTURES 3--4
+% MLE / likelihood / exponential family / information
+% =========================================================
+
+\textbf{Week 2}
+
+\textbf{Likelihood:}
+For observed $\X=\x$,
+$\lik(\theta;\x)=f(\x;\theta)$; for iid data,
+$\lik(\theta;\x)=\prod_{i=1}^nf(x_i;\theta)$.
+Log-likelihood: $\ell(\theta)=\log\lik(\theta;\x)$.
+
+\textbf{MLE:} $\boxed{\hat\theta=\arg\max_{\theta\in\Omega}\lik(\theta;\x)
+=\arg\max_{\theta\in\Omega}\ell(\theta)}$
+For interior solutions usually solve $\ell'(\hat\theta)=0$;
+check support/boundaries and that maximum is global.
+
+\textbf{Common MLEs:}
+Bernoulli$(p)$: $\hat p=\bar X$;
+Poisson$(\lambda)$: $\hat\lambda=\bar X$;
+Exp$(\lambda)$: $\hat\lambda=\bar X^{-1}$;
+$U(0,\theta)$: $\hat\theta=X_{(n)}$.
+
+\textbf{Normal MLEs:}
+For $\Xs\sim\N(\mu,\sigma^2)$,
+$\hat\mu=\bar X$ and
+$\hat\sigma^2=n^{-1}\sum_i(X_i-\bar X)^2
+=\frac{n-1}{n}S^2$.
+Also
+$\frac{n\hat\sigma^2}{\sigma^2}\sim\chi^2_{n-1}$,
+$\E(\hat\sigma^2)=\frac{n-1}{n}\sigma^2$ and
+$\Var(\hat\sigma^2)=\frac{2(n-1)}{n^2}\sigma^4$.
+
+\textbf{MLE invariance:}
+If $\hat\theta$ is MLE of $\theta$, then $g(\hat\theta)$ is
+MLE of $g(\theta)$.
+
+
+\textbf{MLE existence/uniqueness:}
+Show score changes sign (root exists);
+show score or equivalent likelihood equation
+is strictly monotone (unique root).
+Check boundaries and global maximum.
+
+
+\textbf{Score / information:}
+$\score(\theta)=\partial_\theta\ell(\theta)$,
+$\J(\theta)=-\partial_\theta^2\ell(\theta)$.
+Under regularity,
+$\E_\theta[\score]=0$ and
+\[
+\I(\theta)=\Var_\theta(\score)
+=\E_\theta[\score^2] 
+=\E_\theta[\J(\theta)].
+\]
+For iid data $\I_n(\theta)=n\,i(\theta)$, where $i(\theta)$
+is one obs.
+
+
+
+% =========================================================
+% WEEK 3 -- LECTURES 5--6
+% CRLB / efficiency / asymptotics
+% =========================================================
+
+\textbf{Week 3}
+
+\textbf{CRLB:}
+If $T$ is unbiased for $g(\theta)$, then
+$g'(\theta)=\cov_\theta(T,\score)$. Hence
+\[
+\boxed{\Var_\theta(T)\ge
+\frac{[g'(\theta)]^2}{\I(\theta)}
+=\frac{[g'(\theta)]^2}{n\,i(\theta)}}.
+\]
+Equality iff
+$\score(\theta;\X)=k(\theta)\{T(\X)-g(\theta)\}$ a.s.
+
+\textbf{Regularity:}
+iid sample; identifiable model; common support;
+$\Omega$ open; sufficient smoothness/differentiability.
+
+\textbf{MLE consis:}
+$\hat\theta\xrightarrow{\PP}\theta_0$ for cont. $g$,
+$g(\hat\theta)\xrightarrow{\PP}g(\theta_0)$. Alternatively, by law large numbers, $\bar W \xrightarrow{\PP} \E[\bar W] = g(\theta)$.
+
+\textbf{Asymptotic normality/efficiency:}
+
+$\sqrt n(\hat\theta-\theta_0)
+\xrightarrow{d}\N(0,i(\theta_0)^{-1})$, hence
+
+$\hat\theta\approx
+\N(\theta_0,[n\,i(\theta_0)]^{-1})$.
+
+\textbf{Delta method:}
+
+$\sqrt n\{g(\hat\theta)-g(\theta_0)\}
+\xrightarrow{d}
+\N(0,[g'(\theta_0)]^2/i(\theta_0))$.
+
+\textbf{Vector parameter:}
+$\score(\theta)=\nabla_\theta\ell$,
+$\I(\theta)=\E[\score\score^\top]$ and
+$\sqrt n(\hat\theta-\theta_0)
+\xrightarrow d\N_k(0,i(\theta_0)^{-1})$.
+For scalar $g$,
+$\operatorname{Avar}\left\{\sqrt n[g(\hat\theta) - g(\theta_0)]\right\}
+=\nabla g(\theta_0)^\top i(\theta_0)^{-1}\nabla g(\theta_0)$.
+
+$$\mathrm{\widehat{se}}(g(\hat\theta)) = \sqrt{\nabla g(\hat\theta)^\top \mathrm{\widehat{Cov}}(\hat\theta)\nabla g(\hat\theta)}$$
+
+
+
+
+% =========================================================
+% WEEK 4 -- LECTURES 7--8
+% Multiple linear regression
+% =========================================================
+
+\textbf{Week 4}
+
+\textbf{Model:}
+$\mathbf Y=\X\beta+\varepsilon$,
+$\varepsilon\sim\N_n(0,\sigma^2I)$, so
+$\mathbf Y\mid\X\sim\N_n(\X\beta,\sigma^2I)$.
+Assume $\X$ has full column rank $p$.
+
+\textbf{OLS/MLE:}
+Normal equations:
+$\X^\top\X\hat\beta=\X^\top\mathbf Y$; hence
+\[
+\boxed{\hat\beta=(\X^\top\X)^{-1}\X^\top\mathbf Y}.
+\]
+$\hat\beta$ minimises
+$\mathrm{SSE}=(\mathbf Y-\X\beta)^\top(\mathbf Y-\X\beta)$.
+
+\textbf{Distribution:} $\E(\hat\beta)=\beta$,
+$\cov(\hat\beta) = \cov [(\hat\beta - \beta)(\hat\beta-\beta)^\top] = \sigma^2(\X^\top\X)^{-1}$,
+\[
+\hat\beta\sim
+\N_p\!\left(\beta,\sigma^2(\X^\top\X)^{-1}\right).
+\]
+
+\textbf{Variance estimator:}
+$\hat\sigma^2_{\rm MLE}=\mathrm{SSE}/n$;
+unbiased $s^2=\mathrm{SSE}/(n-p)$ and
+$\frac{(n-p)s^2}{\sigma^2}\sim\chi^2_{n-p}$.
+
+\textbf{Coefficient SE/pivot:}
+$$\se(\hat\beta_j)=
+s\sqrt{[(\X^\top\X)^{-1}]_{jj}},\frac{\hat\beta_j-\beta_j}
+{s\sqrt{[(\X^\top\X)^{-1}]_{jj}}}\sim t_{n-p}$$
+
+\textbf{Hat:}
+$H=\X(\X^\top\X)^{-1}\X^\top$,
+$\hat{\mathbf Y}=H\mathbf Y$,
+$\mathbf e=(I-H)\mathbf Y$.
+
+\textbf{Properties:}
+$H^\top=H^2=H$, $H\X=\X$,
+$\operatorname{tr}(H)=p$.
+
+Also $\E(\mathbf e)=0$,
+$\cov(\mathbf e)=\sigma^2(I-H)$.
+
+\textbf{Leverage:}
+$h_{ii}=H_{ii}$,
+$\sum_i h_{ii}=p$ and average leverage $=p/n$.
+Large $h_{ii}$ means observation is unusual in predictor
+space; leverage depends on $\X$, not $Y$.
+
+\textbf{Fitted values:}
+$\E(\hat{\mathbf Y})=\X\beta$ and
+$\cov(\hat{\mathbf Y})=\sigma^2H$.
+
+
+% =========================================================
+% WEEK 5 -- LECTURES 9--10
+% Diagnostics / collinearity / Gauss-Markov
+% =========================================================
+
+\textbf{Week 5}
+
+\textbf{Standardised residual:}
+$r_i=e_i/[s\sqrt{1-h_{ii}}]$.
+
+\textbf{Ext studentised:} $t_i=e_i/[s_{(i)}\sqrt{1-h_{ii}}]
+\sim t_{n-p-1}$ 
+
+under model.
+Bonf. flag: $|t_i|>t_{1-\alpha/(2n),\,n-p-1}$.
+
+\textbf{Cook's distance:}
+$D_i=\frac{r_i^2}{p}\frac{h_{ii}}{1-h_{ii}}$.
+Influential observations tend to have large residual,
+large leverage, or both.
+
+\textbf{Diagnostics:}
+Plot residuals against fitted values \emph{and each covariate};
+correct mean structure should show no systematic trend.
+Nonlinearity may be handled using transformations/polynomials/
+interactions.
+
+\textbf{Collinearity:}
+If $\X$ not full rank, $\X^\top\X$ is singular and
+$\hat\beta$ is not unique. Near singularity gives imprecise,
+unstable coefficients. Condition number:
+$\kappa=\sqrt{\lambda_{\max}/\lambda_{\min}}$.
+Lecture: $\kappa>17$--$30$ suggests concern.
+
+\textbf{VIF:}
+If $R_j^2$ comes from regressing $x_j$ on the other predictors,
+$\mathrm{VIF}_j=(1-R_j^2)^{-1}$.
+$>5$: investigate; $>10$: serious concern.
+
+\textbf{Box--Cox:}
+$g_\lambda(y)=(y^\lambda-1)/\lambda$ if $\lambda\neq0$, $g_0(y)=\log y$.
+
+
+\textbf{Interpretation:}
+$\lambda=1$: unchanged; $0$: log;
+$1/2$: square root; $-1$: reciprocal.
+Choose an interpretable $\lambda$ near the
+profile likelihood maximum, preferably within
+its 95\% CI.
+
+
+\textbf{Gauss--Markov:}
+If $\E\varepsilon=0$ and
+$\cov(\varepsilon)=\sigma^2I$, OLS is \textbf{BLUE}:
+minimum variance among all \textbf{linear unbiased} estimators.
+For $\psi=t^\top\beta$, $\hat\psi=t^\top\hat\beta$ is BLUE.
+
+
+\textbf{BLUE vs MSE:}
+Gauss--Markov only compares linear unbiased
+estimators; biased estimators may have lower MSE.
+If $\hat\psi$ is unbiased,
+$\MSE(c\hat\psi)=
+c^2\Var(\hat\psi)+(1-c)^2\psi^2$.
+
+
+
+% =========================================================
+% WEEK 6 -- LECTURES 11--12
+% Logistic regression
+% =========================================================
+
+\textbf{Week 6}
+
+\textbf{Logistic model:}
+$Y_i\mid\x_i\sim\mathrm{Bern}(p_i)$ with
+\[
+\log\frac{p_i}{1-p_i}=\x_i^\top\beta,
+\quad
+p_i=F(\x_i^\top\beta)
+=\frac{1}{1+e^{-\x_i^\top\beta}}.
+\]
+
+\textbf{Odds interpretation:}
+Odds $p_i/(1-p_i)=\exp({\x_i^\top\beta})$.
+Holding other covariates fixed, increasing $x_j$ by one
+multiplies the odds by $e^{\beta_j}$.
+
+
+\textbf{Logistic lack of fit:}
+Plot fitted probability against covariate,
+overlay binned observed proportions or a
+smoothed empirical curve. Systematic deviations
+suggest incorrect mean structure.
+
+
+\textbf{Likelihood/log-likelihood:}
+
+$\lik(\beta)=\prod_i p_i^{y_i}(1-p_i)^{1-y_i}$ and, with
+$\eta_i=\x_i^\top\beta$,
+$\ell(\beta)=\sum_i\{y_i\eta_i-\log(1+e^{\eta_i})\}$.
+
+\textbf{Score:}
+$
+\score(\beta)=\X^\top(\mathbf y-\mathbf p).
+$
+MLE solves $\X^\top(\mathbf y-\mathbf p)=0$ numerically. Let $W=\operatorname{diag}\{p_i(1-p_i)\}$. Then
+\[
+\J(\beta)=\I(\beta)=\X^\top W\X.
+\]
+
+\textbf{Asymptotic distribution:}
+
+$\hat\beta\approx
+\N_p(\beta,(\X^\top W\X)^{-1})$, hence
+
+$\se(\hat\beta_j)=
+\sqrt{[(\X^\top W\X)^{-1}]_{jj}}$,
+evaluating $W$ at $\hat\beta$.
+
+\textbf{Prediction:}
+For $\x_{\rm new}$,
+$\hat\eta=\x_{\rm new}^\top\hat\beta$ and
+$\hat p=F(\hat\eta)$.
+$\se(\hat\eta)=
+\sqrt{\x_{\rm new}^\top(\X^\top W\X)^{-1}\x_{\rm new}}$.
+
+\textbf{Prediction SE (delta method):}
+$F'(\eta)=F(\eta)[1-F(\eta)]$, so
+$\se(\hat p)\approx
+\hat p(1-\hat p)\se(\hat\eta)$.
+
+
+\textbf{It.Rew.LS:}
+At current $\beta^*$ define
+$p_i^*=F(\x_i^\top\beta^*)$,
+$w_i=p_i^*(1-p_i^*)$ and
+$z_i=\x_i^\top\beta^*+
+(y_i-p_i^*)/[p_i^*(1-p_i^*)]$.
+Update via
+$
+\X^\top W\X\beta^{\rm new}
+=\X^\top W\mathbf z.
+$
+
+\textbf{Retrospective sampling:}
+If inclusion probabilities conditional on outcome are
+$\pi_1,\pi_0$, then sampled-data log-odds become
+$\x^\top\beta+\log(\pi_1/\pi_0)$:
+slopes unchanged, intercept shifted.
+
+
+% =========================================================
+% WEEK 7 -- LECTURES 13--14
+% Confidence intervals / pivots / Bayes
+% =========================================================
+
+\textbf{Week 7}
+
+\textbf{Pivot:}
+A function of data and parameter whose distribution contains
+no unknown parameters.
+
+\textbf{Bonferroni ineq.} $\PP(A_1\cap A_2)\ge \PP(A_1)+\PP(A_2)-1$
+
+\textbf{Normal mean, $\sigma$ known:}
+$Z=(\bar X-\mu)/(\sigma/\sqrt n)\sim\N(0,1)$, giving
+$\bar X\pm z_{1-\alpha/2}\sigma/\sqrt n$.
+
+\textbf{Normal mean, $\sigma$ unknown:}
+\[
+T=\frac{\bar X-\mu}{S/\sqrt n}\sim t_{n-1},
+\quad
+\boxed{\bar X\pm
+t_{1-\alpha/2,n-1}\frac{S}{\sqrt n}}.
+\]
+
+\textbf{Normal variance:}
+
+$Q=(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$, so
+\[
+\left(
+\frac{(n-1)S^2}{\chi^2_{1-\alpha/2,n-1}},
+\frac{(n-1)S^2}{\chi^2_{\alpha/2,n-1}}
+\right).
+\]
+
+\textbf{Population proportion:}
+
+$\hat p=X/n$,
+$\hat p\approx\N(p,p(1-p)/n)$;
+approx. CI
+$\hat p\pm z_{1-\alpha/2}
+\sqrt{\hat p(1-\hat p)/n}$.
+
+\textbf{General CI:}
+$(T_1(\X),T_2(\X))$ is exact $(1-\alpha)100\%$ CI if
+$\PP_\theta(T_1\le\theta\le T_2)=1-\alpha$ $\forall\theta$;
+if probability $\ge1-\alpha$, CI is conservative.
+
+\textbf{Exponential pivot:}
+If $X\sim\mathrm{Exp}(\lambda)$ then
+$\lambda X\sim\mathrm{Exp}(1)$.
+Thus any probability statement
+$\PP(a\le\lambda X\le b)=1-\alpha$
+gives CI $(a/X,b/X)$.
+
+\textbf{Bayes:}
+$\pi(\theta\mid x)\propto f(x\mid\theta)\pi(\theta)$.
+If $p\sim\mathrm{Beta}(a,b)$ and
+$X\mid p\sim\mathrm{Bin}(n,p)$, then
+$p\mid X=x\sim\mathrm{Beta}(a+x,b+n-x)$.
+
+
+\textbf{Inference:}
+$\pi(\theta\mid x)=
+\frac{f(x\mid\theta)\pi(\theta)}{m(x)}$,
+$m(x)=\int f(x\mid t)\pi(t)\,dt$.
+Prior $\pi$, likelihood $f$, posterior $\pi(\cdot\mid x)$.
+
+\textbf{Posterior summaries:}
+
+$\E(\theta\mid x)=\int\theta\pi(\theta\mid x)d\theta$;
+$\Var(\theta\mid x)=\E(\theta^2\mid x)-\E(\theta\mid x)^2$.
+$\hat\theta_{\rm MAP}=\arg\max_\theta\pi(\theta\mid x)$.
+Posterior mean minimises squared-error loss.
+
+\textbf{Credible intervals:}
+Equal-tailed $(1-\alpha)$ interval:
+$[F^{-1}_{\theta\mid x}(\alpha/2),
+F^{-1}_{\theta\mid x}(1-\alpha/2)]$.
+$P(\theta>c\mid x)=1-F_{\theta\mid x}(c)$.
+
+\textbf{Beta--Binomial:}
+$p\sim\mathrm{Beta}(a,b)$,
+$X\mid p\sim\mathrm{Bin}(n,p)$,
+$p\mid x\sim\mathrm{Beta}(a+x,b+n-x)$.
+For $\mathrm{Beta}(A,B)$:
+$\E p=A/(A+B)$,
+$\Var(p)=AB/[(A+B)^2(A+B+1)]$,
+MAP $=(A-1)/(A+B-2)$ if $A,B>1$.
+
+\textbf{Posterior predictive:}
+$p(\tilde x\mid x)=
+\int p(\tilde x\mid\theta)\pi(\theta\mid x)d\theta$.
+For a future Bernoulli trial under Beta--Binomial:
+$P(\tilde X=1\mid x)=\E(p\mid x)$.
+
+
+% =========================================================
+% WEEK 8 -- LECTURES 15--16
+% Credible intervals / tests / Type I-II / power
+% =========================================================
+
+\textbf{Week 8}
+
+\textbf{Credible interval:}
+A $(1-\alpha)$ Bayesian credible interval contains
+$(1-\alpha)$ posterior probability for the parameter.
+
+\textbf{Hypotheses:}
+$H_0:\theta=\theta_0$ versus
+$H_1:\theta>\theta_0$, $\theta<\theta_0$, or
+$\theta\neq\theta_0$.
+Reject $H_0$ when $T(\X)$ lies in rejection region $C$.
+
+\textbf{Errors/power:}
+Type I: reject true $H_0$,
+$\alpha=\PP_{\theta_0}(T\in C)$.
+Type II: retain false $H_0$,
+$\beta(\theta)=\PP_\theta(T\notin C)$.
+Power:
+$\pi(\theta)=\PP_\theta(T\in C)=1-\beta(\theta)$.
+
+\textbf{Normal mean, known $\sigma$:}
+$Z=(\bar X-\mu_0)/(\sigma/\sqrt n)$.
+Right-sided $H_1:\mu>\mu_0$: reject if
+$Z\ge z_{1-\alpha}$.
+Left-sided: reject if $Z\le-z_{1-\alpha}$.
+Two-sided: reject if $|Z|\ge z_{1-\alpha/2}$.
+
+Equivalently, right-sided reject if
+$\bar X\ge\mu_0+z_{1-\alpha}\sigma/\sqrt n$;
+left-sided if
+$\bar X\le\mu_0-z_{1-\alpha}\sigma/\sqrt n$.
+
+\textbf{Unknown $\sigma$:}
+Use
+$T=(\bar X-\mu_0)/(S/\sqrt n)\sim t_{n-1}$ under $H_0$,
+with corresponding $t$ cutoffs.
+
+\textbf{Power for two-sided $Z$ test:}
+Let $\delta=(\mu_1-\mu_0)/\sigma$. Then
+$\pi(\mu_1)=
+\Phi(-z_{1-\alpha/2}-\sqrt n\,\delta)
++1-\Phi(z_{1-\alpha/2}-\sqrt n\,\delta)$.
+
+For a fixed nonzero effect size, power $\to1$ as $n\to\infty$.
+Reducing $\alpha$ generally reduces power for fixed $n$.
+
+
+% =========================================================
+% WEEK 9 -- LECTURES 17--18
+% Neyman-Pearson / LRT / p-values
+% =========================================================
+
+\textbf{Week 9}
+
+\textbf{Neyman--Pearson:}
+Among tests with Type I error at most $\alpha$, seek a test
+with maximum power under the alternative.
+
+\scriptsize
+
+\textbf{Proof:} $\lik(\theta|\x)=f(\x|\theta)$, so $\frac{\lik(\theta_0|\x)}{\lik(\theta_1|\x)}\le c$. Let $X\in C$ be rejection or LRT, let $X\in \bar C$ be rejection region for any other competing test. Let Type 1 error: $\alpha = \int \mathbf 1(x\in C)f(\x|\theta_0)dx$. Level of competing test: $\alpha = \int \mathbf 1(x\in \tilde C)f(\x|\theta_0)dx$. Power of LRT: $\int \mathbf 1(x\in C)f(\x|\theta_1)dx$, competing power: $\int \mathbf 1(x\in \tilde C)f(\x|\theta_1)dx$.
+
+Consider $(\mathbf 1(C-\tilde C))(cf(\x|\theta_1)-f(\x|\theta_0))\ge 0$, so:
+\begin{align*}
+    & \int (\mathbf 1(C)-\mathbf \dots)(cf(\x|\theta_1)-f(\x|\theta_0))dx\ge 0
+\end{align*}
+So $c \left[ \int \mathbf 1(C)f(\x|\theta_1)dx - \int \mathbf 1(\tilde C)f(\x|\theta_1)dx \right] \ge c$ for all $c > 0$, the result follows. $\Box$
+
+\footnotesize
+
+\textbf{Simple LRT:}
+For $H_0:\theta=\theta_0$ versus $H_1:\theta=\theta_1$,
+$\Lambda(\x)=
+\lik(\theta_0;\x)/\lik(\theta_1;\x)$.
+Reject $H_0$ for sufficiently small $\Lambda$.
+
+\textbf{Generalised LRT:}
+\[
+\Lambda(\x)=
+\frac{\sup_{\theta\in\Omega_0}\lik(\theta;\x)}
+{\sup_{\theta\in\Omega}\lik(\theta;\x)};
+\qquad
+\text{reject for small }\Lambda.
+\]
+
+\textbf{Normal LRT:}
+For known $\sigma$ and $H_0:\mu=\mu_0$:
+$H_1:\mu>\mu_0$ reduces to large $\bar X$;
+$H_1:\mu<\mu_0$ to small $\bar X$;
+$H_1:\mu\neq\mu_0$ to extreme $\bar X$ either.
+Unknown $\sigma$: replace the $Z$ statistic by the
+$t_{n-1}$ statistic.
+
+\textbf{Poisson LRT:}
+If $\Xs\sim\mathrm{Pois}(\lambda)$ then
+$\sum_iX_i\sim\mathrm{Pois}(n\lambda)$. $\PP(X=x)=e^{-\lambda}\lambda^x/x!$
+For $H_1:\lambda>\lambda_0$, reject for large $\sum_iX_i$;
+for $H_1:\lambda<\lambda_0$, reject for small $\sum_iX_i$.
+Choose cutoff $c$ such that
+$\PP_{\lambda_0}(T\in C)\le\alpha$.
+The one-sided rule does not depend on the particular
+$\lambda_1$ and is therefore UMP against the corresponding
+one-sided alternatives.
+
+\textbf{$p$-values:}
+
+Right:
+$p=\PP_{H_0}(T\ge t_{\rm obs})$;
+left:
+$\PP_{H_0}(T\le t_{\rm obs})$;
+
+2:
+$p=2\min\{\PP_{H_0}(T\le t_{\rm obs}),
+\PP_{H_0}(T\ge t_{\rm obs})\}$.
+Reject at level $\alpha$ if $p\le\alpha$.
+
+$p$-value $\neq\PP(H_0\text{ true})$.
+
+\textbf{CI/test duality:}
+The two-sided $(1-\alpha)$ CI is exactly the set of parameter
+values that would not be rejected by the corresponding
+two-sided level-$\alpha$ test.
+
+% ==================== WEEK 10 ====================
+\textbf{Week 10}
+
+\textbf{Quantile convention.}
+Write $t_{\nu,p}$, $\chi^2_{\nu,p}$ and $F_{a,b;p}$
+for lower-tail $p$-quantiles.
+
+\textbf{Two normal population means.}
+Independent samples
+$X_{ij}\sim N(\mu_j,\sigma^2)$,
+$i=1,\ldots,n_j$, $j=1,2$; common variance.
+Let $N=n_1+n_2$,
+$\bar X_j=n_j^{-1}\sum_iX_{ij}$ and
+$\bar X_{\bullet}=(n_1\bar X_1+n_2\bar X_2)/N$.
+Test $H_0:\mu_1=\mu_2$ against $H_1:\mu_1\ne\mu_2$.
+
+\textit{MLEs:}
+Under the unrestricted model,
+$\hat\mu_j=\bar X_j$; under $H_0$,
+$\hat\mu_{1,0}=\hat\mu_{2,0}=\bar X_{\bullet}$.
+Define
+\[
+ SS_W=\sum_{j=1}^2\sum_i(X_{ij}-\bar X_j)^2,
+ SS_G=\frac{n_1n_2}{N}(\bar X_1-\bar X_2)^2.
+\]
+Then $SS_T=SS_W+SS_G$,
+$\hat\sigma^2=SS_W/N$ and
+$\hat\sigma_0^2=SS_T/N$.
+MLE variance uses $N$, not $N-2$.
+
+\textit{GLRT, unknown common variance:}
+\[
+ \Lambda
+ =\left(\frac{SS_W}{SS_T}\right)^{N/2}
+ =\left(1+\frac{T^2}{N-2}\right)^{-N/2},
+\]
+where
+$$S_p^2=\frac{SS_W}{N-2}
+ =\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{N-2}$$
+ $$T=\frac{\bar X_1-\bar X_2}{S_p\sqrt{1/n_1+1/n_2}}$$
+Under $H_0$, $T\sim t_{N-2}$.
+Larger standardised separation of the sample means
+gives smaller $\Lambda$.
+Reject $H_0$ when
+$|T|>t_{N-2,1-\alpha/2}$, equivalently
+$\Lambda<c_\alpha$, where
+\[
+ c_\alpha=
+ \left(1+\frac{t_{N-2,1-\alpha/2}^2}{N-2}\right)^{-N/2}.
+\]
+$p$-value: $2\{1-F_{t_{N-2}}(|t_{\rm obs}|)\}$.
+A $(1-\alpha)$ CI for $\mu_1-\mu_2$:
+\[
+ (\bar X_1-\bar X_2)
+ \pm t_{N-2,1-\alpha/2}
+ S_p\sqrt{1/n_1+1/n_2}.
+\]
+
+\textit{Known common variance under} $H_0$:
+
+$Z=(\bar X_1-\bar X_2)/
+[\sigma\sqrt{1/n_1+1/n_2}]\sim N(0,1)$;
+
+$\Lambda=\exp(-SS_G/(2\sigma^2))=\exp(-Z^2/2)$.
+Reject if $|Z|>z_{1-\alpha/2}$.
+Estimating $\sigma^2$ requires $t$, rather than $Z$,
+critical values.
+
+\textbf{Multinomial distribution.}
+For $n$ independent trials with $K$ mutually
+exclusive, exhaustive categories,
+$\mathbf O=(O_1,\ldots,O_K)\sim
+\operatorname{Mult}(n;p_1,\ldots,p_K)$:
+\[
+ \PP(\mathbf O=\mathbf o)
+ =\frac{n!}{\prod_k o_k!}\prod_kp_k^{o_k},
+  \sum_ko_k=n, \sum_kp_k=1.
+\]
+$E(O_k)=np_k$,
+$\operatorname{Var}(O_k)=np_k(1-p_k)$;
+$\operatorname{Cov}(O_k,O_\ell)=-np_kp_\ell$
+for $k\ne\ell$.
+Unrestricted MLE: $\hat p_k=O_k/n$.
+
+\textbf{Goodness of fit: multinomial GLRT.}
+Test $H_0:p_k=p_{k,0}$ for every $k$.
+Expected counts: $E_k=np_{k,0}$.
+\[
+ \Lambda=\prod_k
+ \left(\frac{p_{k,0}}{O_k/n}\right)^{O_k},
+ G^2
+ =2\sum_kO_k\log\frac{O_k}{E_k}.
+\]
+($G^2=-2\log \Lambda$)
+Use $0\log(0/E_k)=0$.
+Small $\Lambda$, equivalently large $G^2$,
+supports rejection.
+Under $H_0$, $G^2\overset{a}{\sim}\chi^2_{K-1}$.
+Reject if $G^2>\chi^2_{K-1,1-\alpha}$.
+
+\textbf{Pearson chi-squared test.}
+
+$X^2=\sum_k(O_k-E_k)^2/E_k
+\overset{a}{\sim}\chi^2_{K-1}$ under $H_0$.
+
+Reject if $X^2>\chi^2_{K-1,1-\alpha}$;
+$p=\PP(\chi^2_{K-1}\ge X^2_{\rm obs})$.
+If $q$ independent parameters are estimated from
+the counts under a regular null model, use
+$E_k=n p_k(\hat{\boldsymbol\theta}_0)$ and
+$\nu=K-1-q$ degrees of freedom.
+
+\textit{GLRT versus Pearson:}
+$G^2$ is the likelihood-ratio statistic;
+$X^2$ uses squared standardised discrepancies.
+They differ for finite samples but are
+asymptotically equivalent, with the same null df.
+Both require adequate expected counts
+(common rule: all $E_k\ge5$);
+pool categories sensibly if needed.
+
+\textbf{Homogeneity of categorical distributions.}
+For $r$ independent populations and $c$ categories,
+row $i$ has fixed sample size $n_i$:
+$\mathbf O_i\sim\operatorname{Mult}(n_i;\mathbf p_i)$.
+Test $H_0:\mathbf p_1=\cdots=\mathbf p_r$.
+Let $O_{i+}=\sum_jO_{ij}=n_i$,
+$O_{+j}=\sum_iO_{ij}$ and $N=\sum_in_i$.
+Unrestricted MLE:
+$\hat p_{ij}=O_{ij}/n_i$;
+under $H_0$, $\hat p_j=O_{+j}/N$.
+\[
+ E_{ij}=\frac{O_{i+}O_{+j}}{N},
+ X^2=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}},
+\]
+$$G^2=2\sum_{i,j}O_{ij}\log\frac{O_{ij}}{E_{ij}}$$
+Both are asymptotically $\chi^2_{(r-1)(c-1)}$
+under $H_0$.
+Df: $r(c-1)-(c-1)=(r-1)(c-1)$.
+Reject for values above
+$\chi^2_{(r-1)(c-1),1-\alpha}$.
+
+\textit{Independence versus homogeneity:}
+Independence uses one sample classified by two
+variables; homogeneity compares category
+distributions across independent samples.
+Same expected counts, statistics and df,
+but different sampling designs.
+
+\textbf{Fisher's exact test: $2\times2$.}
+For the observed table
+$\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$,
+let $r_1=a+b$, $r_2=c+d$, $c_1=a+c$ and $N=r_1+r_2$.
+Under $H_0$ of equal proportions
+(equivalently odds ratio $1$), conditional on
+the margins,
+\[
+ A\sim\operatorname{Hyp}(N,c_1,r_1),
+ \PP(A=x)=
+ \frac{\binom{c_1}{x}\binom{N-c_1}{r_1-x}}
+ {\binom{N}{r_1}}.
+\]
+Support:
+$\max(0,r_1+c_1-N)\le x\le\min(r_1,c_1)$.
+One-sided $p$-value: sum probabilities in the
+direction of $H_1$.
+Usual two-sided $p$-value: sum probabilities
+of all tables with the same margins whose
+probability is $\le$ that of the observed table.
+Useful for small expected counts; no
+large-sample chi-squared approximation needed.
+
+% ==================== WEEK 11 ====================
+\textbf{Week 11}
+
+\textbf{Model}
+$X_{ij}=\mu_j+\epsilon_{ij}$,
+$\epsilon_{ij}\stackrel{\rm iid}{\sim}N(0,\sigma^2)$,
+$j=1,\ldots,J$, $i=1,\ldots,n_j$.
+Assumptions: independent observations,
+normal errors, common variance.
+Let $N=\sum_jn_j$,
+$\bar X_j=n_j^{-1}\sum_iX_{ij}$,
+$\bar X_{\bullet}=N^{-1}\sum_jn_j\bar X_j$.
+Test $H_0:\mu_1=\cdots=\mu_J$ versus
+$H_1:$ not all means are equal.
+
+\textbf{Sum-of-squares decomposition.}
+\[
+ \begin{aligned}
+ SS_T&=\sum_{j,i}(X_{ij}-\bar X_{\bullet})^2,
+ SS_G=\sum_jn_j(\bar X_j-\bar X_{\bullet})^2,\\
+ SS_W&=\sum_{j,i}(X_{ij}-\bar X_j)^2,
+ SS_T=SS_G+SS_W.
+ \end{aligned}
+\]
+$SS_G$: groups/between/treatment/model SS.
+$SS_W=SS_E=SS_R$: within/error/residual SS.
+Identity:
+$X_{ij}-\bar X_{\bullet}
+=(X_{ij}-\bar X_j)+(\bar X_j-\bar X_{\bullet})$;
+the cross term sums to zero.
+Computational forms:
+\[
+ SS_T=\sum_{j,i}X_{ij}^2-N\bar X_{\bullet}^2,
+ SS_W=\sum_{j,i}X_{ij}^2-\sum_jn_j\bar X_j^2.
+\]
+
+\textbf{Lik/MLEs.}
+Residual SS at arbitrary means is
+\[
+ Q(\boldsymbol\mu)
+ =SS_W+\sum_jn_j(\bar X_j-\mu_j)^2,
+\]
+$\lik=(2\pi\sigma^2)^{-N/2}
+   \exp\!\left[-\frac{Q(\boldsymbol\mu)}{2\sigma^2}\right].$
+
+Unrestricted:
+$\hat\mu_j=\bar X_j$,
+$\hat\sigma^2=SS_W/N$.
+Under $H_0$:
+$\hat\mu_{j,0}=\bar X_{\bullet}$ for every $j$,
+$\hat\sigma_0^2=SS_T/N$.
+For fixed $\sigma^2$,
+\[
+ \sup_{\boldsymbol\mu , H_0}\lik
+ =(2\pi\sigma^2)^{-N/2}e^{-SS_{W , T}/(2\sigma^2)},\
+ \]
+
+\textbf{ANOVA GLRT.}
+For known var,
+$\Lambda=e^{-SS_G/(2\sigma^2)}$.
+For unknown common variance,
+\[
+ \Lambda
+ =\left(\frac{SS_W}{SS_T}\right)^{N/2}
+ =\left(1+\frac{SS_G}{SS_W}\right)^{-N/2}.
+\]
+Thus reject for large $SS_G/SS_W$:
+group means far apart relative to within
+variation give small $\Lambda$.
+
+\textbf{Exact null distribution:}
+Under $H_0$:
+
+(1) $SS_G/\sigma^2\sim\chi^2_{J-1}$;
+
+(2) $SS_W/\sigma^2\sim\chi^2_{N-J}$;
+
+(3) $SS_G$ and $SS_W$ are independent.
+So,
+\[
+ F=\frac{SS_G/(J-1)}{SS_W/(N-J)}
+   =\frac{MS_G}{MS_W}
+   \sim F_{J-1,N-J}.
+\]
+$MS_G=SS_G/(J-1)$ and $MS_W=SS_W/(N-J)$;
+both estimate $\sigma^2$ under $H_0$.
+Under $H_1$, $MS_G$ tends to be larger,
+while $MS_W$ still estimates $\sigma^2$.
+
+\textbf{Decision rule and critical values.}
+Reject $H_0$ if
+$F>F_{J-1,N-J;1-\alpha}$.
+$p=\PP(F_{J-1,N-J}\ge f_{\rm obs})$.
+Equivalently, reject if $\Lambda<c_\alpha$, where
+\[
+ c_\alpha=
+ \left(
+  1+\frac{J-1}{N-J}F_{J-1,N-J;1-\alpha}
+ \right)^{-N/2}.
+\]
+Rejection means at least one mean differs;
+it does not identify which means differ.
+
+\textbf{ANOVA table.}
+\[
+ \begin{array}{lccc}
+ \text{Source}&SS&\text{df}&MS\\
+ \hline
+ \text{Groups}&SS_G&J-1&SS_G/(J-1)\\
+ \text{Residual}&SS_W&N-J&SS_W/(N-J)\\
+ \text{Total}&SS_T&N-1&
+ \end{array}
+\]
+
+\textbf{Connection with the two-sample $t$-test.}
+For $J=2$, $F=T^2$ and
+$F_{1,N-2;1-\alpha}=t_{N-2,1-\alpha/2}^2$.
+Thus ANOVA generalises the two-sided pooled
+$t$-test to more than two groups.
+For known $\sigma^2$, compare
+$SS_G/\sigma^2$ with $\chi^2_{J-1}$;
+for estimated $\sigma^2$, use the $F$ ratio.
+
+\textbf{General nested-model $F$-test.}
+For nested normal linear models with residual
+sums of squares $RSS_0$ (reduced) and
+$RSS_1$ (full), and design ranks $p_0<p_1$,
+\[
+ F=\frac{(RSS_0-RSS_1)/(p_1-p_0)}
+          {RSS_1/(N-p_1)}
+ \sim F_{p_1-p_0,N-p_1} \ (H_0).
+\]
+Reject for large $F$.
+One-way ANOVA: $p_0=1$, $p_1=J$,
+$RSS_0=SS_T$, $RSS_1=SS_W$.
+
+% ==================== WEEK 12 ====================
+\textbf{Week 12}
+
+\textbf{One-way ANOVA parameterisations.}
+The group-means model is
+$X_{ij}=\mu_j+\epsilon_{ij}$.
+Equivalent regression parameterisations produce
+the same fitted values, residual SS and ANOVA test.
+
+\textit{Sum-to-zero (effects) parameterisation:}
+$\mu_j=\mu+\alpha_j$, with $\sum_j\alpha_j=0$.
+Then $\mu=J^{-1}\sum_j\mu_j$ and
+$H_0:\alpha_1=\cdots=\alpha_J=0$.
+MLEs:
+$\hat\mu=J^{-1}\sum_j\bar X_j$,
+$\hat\alpha_j=\bar X_j-\hat\mu$.
+For unequal group sizes, this $\hat\mu$ need not
+equal the weighted grand mean $\bar X_{\bullet}$.
+With the alternative constraint
+$\sum_jn_j\alpha_j=0$, instead
+$\hat\mu=\bar X_{\bullet}$.
+
+\textit{Reference-group (treatment) parameterisation:}
+Use group 1 as baseline:
+$\mu_1=\beta_0$,
+$\mu_j=\beta_0+\beta_j$, $j=2,\ldots,J$.
+Then $\hat\beta_0=\bar X_1$,
+$\hat\beta_j=\bar X_j-\bar X_1$;
+$H_0:\beta_2=\cdots=\beta_J=0$.
+
+\textbf{Contrasts.}
+A contrast is $C=\sum_jc_j\mu_j$ with
+$\sum_jc_j=0$.
+Estimate $\hat C=\sum_jc_j\bar X_j$;
+$\operatorname{Var}(\hat C)=
+\sigma^2\sum_jc_j^2/n_j$.
+To test $H_0:C=C_0$,
+\[
+ T_C=\frac{\hat C-C_0}
+ {\sqrt{MS_W\sum_jc_j^2/n_j}}
+ \sim t_{N-J}\quad(H_0).
+\]
+Reject if $|T_C|>t_{N-J,1-\alpha/2}$.
+
+CI:
+$\hat C\pm t_{N-J,1-\alpha/2}
+\sqrt{MS_W\sum_jc_j^2/n_j}$.
+
+For $C_0=0$,
+$SS_C=\hat C^2/(\sum_jc_j^2/n_j)$ and
+$F_C=SS_C/MS_W=T_C^2$.
+Contrasts $\mathbf c,\mathbf d$ are orthogonal
+if $\sum_jc_jd_j/n_j=0$.
+Multiple comparisons require an appropriate
+multiplicity adjustment.
+
+\textbf{Balanced two-way ANOVA with replication.}
+Factor $A$: $a$ levels; factor $B$: $b$ levels;
+$n$ independent observations per cell, $N=abn$.
+\[
+ X_{ijk}=\mu+\alpha_i+\beta_j+\gamma_{ij}
+          +\epsilon_{ijk},
+ \quad
+ \epsilon_{ijk}\stackrel{\rm iid}{\sim}\N0,\sigma^2).
+\]
+Constraints:
+$\sum_i\alpha_i=0$, $\sum_j\beta_j=0$,
+$\sum_i\gamma_{ij}=0$ for every $j$,
+$\sum_j\gamma_{ij}=0$ for every $i$.
+$\gamma_{ij}$ is the interaction:
+the effect of one factor depends on the other.
+
+Let $\bar X_{ij\bullet}$ be the cell mean,
+$\bar X_{i\bullet\bullet}$ the $A$-level mean,
+$\bar X_{\bullet j\bullet}$ the $B$-level mean,
+and $\bar X_{\bullet\bullet\bullet}$ the grand mean.
+MLEs:
+\[
+ \begin{aligned}
+ \hat\mu&=\bar X_{\bullet\bullet\bullet},\\
+ \hat\alpha_i&=\bar X_{i\bullet\bullet}
+              -\bar X_{\bullet\bullet\bullet},\\
+ \hat\beta_j&=\bar X_{\bullet j\bullet}
+              -\bar X_{\bullet\bullet\bullet},\\
+ \hat\gamma_{ij}&=\bar X_{ij\bullet}
+ -\bar X_{i\bullet\bullet}
+ -\bar X_{\bullet j\bullet}
+ +\bar X_{\bullet\bullet\bullet}.
+ \end{aligned}
+\]
+Full-model fitted cell mean:
+$\hat X_{ijk}=\bar X_{ij\bullet}$.
+
+\tiny
+\textbf{Two-way ANOVA table and tests.}
+\[
+ \begin{array}{lcc}
+ \text{Source}&\text{df}&F\\
+ \hline
+ A&a-1&[SS_A/df]/MS_E\\
+ B&b-1&[SS_B/df]/MS_E\\
+ A:B&(a-1)(b-1)&
+ [SS_{AB}/(df)]/MS_E\\
+ \text{Error}&ab(n-1)&\\
+ \text{Total}&abn-1&
+ \end{array}
+\]
+
+\tiny
+\textbf{Two-way sum-of-squares decomposition.}
+\[
+ \begin{aligned}
+ SS_A&=bn\sum_i
+  (\bar X_{i\bullet\bullet}
+   -\bar X_{\bullet\bullet\bullet})^2,\\
+ SS_B&=an\sum_j
+  (\bar X_{\bullet j\bullet}
+   -\bar X_{\bullet\bullet\bullet})^2,\\
+ SS_{AB}&=n\sum_{i,j}
+  (\bar X_{ij\bullet}-\bar X_{i\bullet\bullet}
+   -\bar X_{\bullet j\bullet}
+   +\bar X_{\bullet\bullet\bullet})^2,\\
+ SS_E&=\sum_{i,j,k}(X_{ijk}-\bar X_{ij\bullet})^2,\\
+ SS_T&=\sum_{i,j,k}
+  (X_{ijk}-\bar X_{\bullet\bullet\bullet})^2\\
+ &=SS_A+SS_B+SS_{AB}+SS_E.
+ \end{aligned}
+\]
+$\hat\sigma^2_{\rm MLE}=SS_E/N$;
+unbiased $MS_E=SS_E/[ab(n-1)]$.
+
+
+\footnotesize
+For $A$, test $H_{0A}:\alpha_i=0$ for all $i$;
+for $B$, $H_{0B}:\beta_j=0$ for all $j$;
+for interaction,
+$H_{0AB}:\gamma_{ij}=0$ for all $i,j$.
+Under the corresponding null,
+$F_Q\sim F_{\nu_Q,ab(n-1)}$.
+Reject if $F_Q>F_{\nu_Q,ab(n-1);1-\alpha}$.
+Assess interaction before interpreting main effects:
+with interaction, main effects describe averages
+over the other factor's levels.
+
+\textbf{Additive two-way model: no interaction.}
+Assume $\gamma_{ij}=0$.
+Fitted values:
+$\hat X_{ijk}=\bar X_{i\bullet\bullet}
++\bar X_{\bullet j\bullet}
+-\bar X_{\bullet\bullet\bullet}$.
+Then
+$SS_{E,\rm add}=SS_E+SS_{AB}$,
+with residual df $N-a-b+1$.
+Use $MS_{E,\rm add}=SS_{E,\rm add}/(N-a-b+1)$
+as denominator for additive-model tests of $A,B$.
+
+\textbf{One observation per cell.}
+If $n=1$, the full interaction model has zero
+residual df: interaction and error cannot be
+separately estimated.
+Under the additive assumption,
+residual df $=(a-1)(b-1)$; use the additive
+residual mean square for tests of $A,B$.
+
+\textit{Balance matters:}
+The simple orthogonal SS decomposition above
+assumes equal cell sizes.
+For unbalanced designs, use the specified
+nested-model comparison; sums of squares
+can depend on which terms are adjusted for.
+
+\textbf{Normal linear model.}
+$\mathbf Y=\mathbf X\boldsymbol\beta+\boldsymbol\varepsilon$,
+where $\mathbf Y\in\mathbb R^N$,
+$\mathbf X\in\mathbb R^{N\times p}$,
+$\boldsymbol\beta\in\mathbb R^p$ and
+$\boldsymbol\varepsilon\sim N_N(\mathbf0,\sigma^2\mathbf I)$.
+Assume $\mathbf X$ has full column rank $p<N$.
+Thus $E(\mathbf Y)=\mathbf X\boldsymbol\beta$ and
+$\operatorname{Var}(\mathbf Y)=\sigma^2\mathbf I$.
+
+\textbf{Likelihood and MLEs.}
+For observed $\mathbf y$,
+\[
+ \lik(\boldsymbol\beta,\sigma^2)
+ =(2\pi\sigma^2)^{-N/2}
+ \exp\!\left[
+ -\frac{(\mathbf y-\mathbf X\boldsymbol\beta)^\top
+         (\mathbf y-\mathbf X\boldsymbol\beta)}
+        {2\sigma^2}\right].
+\]
+Maximising over $\boldsymbol\beta$ is equivalent
+to minimising the residual sum of squares:
+\[
+ \hat{\boldsymbol\beta}
+ =(\mathbf X^\top\mathbf X)^{-1}\mathbf X^\top\mathbf y,
+ \qquad
+ RSS=\|\mathbf y-\mathbf X\hat{\boldsymbol\beta}\|^2.
+\]
+Fitted values $\hat{\mathbf y}=\mathbf H\mathbf y$,
+where $\mathbf H=\mathbf X(\mathbf X^\top\mathbf X)^{-1}
+\mathbf X^\top$; residuals
+$\mathbf e=(\mathbf I-\mathbf H)\mathbf y$ satisfy
+$\mathbf X^\top\mathbf e=\mathbf0$.
+$\hat\sigma^2_{\rm MLE}=RSS/N$;
+unbiased $S^2=RSS/(N-p)$.
+Also,
+$\hat{\boldsymbol\beta}\sim
+N_p(\boldsymbol\beta,\sigma^2(\mathbf X^\top\mathbf X)^{-1})$,
+$RSS/\sigma^2\sim\chi^2_{N-p}$,
+independently.
+
+\textbf{One-way ANOVA is a linear model.}
+For $J$ groups, $Y_{ij}=\mu_j+\epsilon_{ij}$.
+Stack observations by group and use
+\[
+ \boldsymbol\beta=
+ \begin{pmatrix}\mu_1\\ \vdots\\ \mu_J\end{pmatrix},
+ \qquad
+ \mathbf X=
+ \begin{pmatrix}
+ \mathbf1_{n_1}&0&\cdots&0\\
+ 0&\mathbf1_{n_2}&\cdots&0\\
+ \vdots&\vdots&\ddots&\vdots\\
+ 0&0&\cdots&\mathbf1_{n_J}
+ \end{pmatrix}.
+\]
+Then $\mathbf X^\top\mathbf X
+=\operatorname{diag}(n_1,\ldots,n_J)$,
+$\hat{\boldsymbol\beta}
+=(\bar Y_1,\ldots,\bar Y_J)^\top$,
+$RSS_1=SS_W$ and $df_1=N-J$.
+Under $H_0:\mu_1=\cdots=\mu_J$,
+the reduced model is intercept-only:
+$\hat\mu_0=\bar Y_{\bullet}$,
+$RSS_0=SS_T$, $df_0=N-1$.
+Hence $r=J-1$ and $RSS_0-RSS_1=SS_G$.
+
+
+\textbf{General linear hypotheses / nested models.}
+Test $H_0:\mathbf R\boldsymbol\beta=\mathbf b$
+against unrestricted $\boldsymbol\beta$,
+where $r=\operatorname{rank}(\mathbf R)$ is the
+number of independent, estimable restrictions.
+Model 0 is reduced (restricted);
+model 1 is full (unres.).
+Let
+ $RSS_k=\min_{\boldsymbol\beta\in\Theta_k}
+ \|\mathbf y-\mathbf X\boldsymbol\beta\|^2,
+ $
+If model ranks are $p_0,p_1$, then
+$df_0=N-p_0$, $df_1=N-p_1$ and
+$r=p_1-p_0=df_0-df_1$.
+Since $\Theta_0\subseteq\Theta_1$,
+$RSS_0\ge RSS_1$:
+the full model always fits at least as well.
+
+\textbf{GLRT for the normal linear model.}
+In model $k$,
+$\hat\sigma_k^2=RSS_k/N$ and
+
+$\sup_{\Theta_k,\sigma^2}\lik
+=(2\pi RSS_k/N)^{-N/2}e^{-N/2}$.
+Therefore
+\[
+ \Lambda
+ =\frac{\sup_{H_0}\lik}{\sup_{\Theta}\lik}
+ =\left(\frac{RSS_1}{RSS_0}\right)^{N/2}.
+\]
+Reject for small $\Lambda$, equivalently large
+$RSS_0/RSS_1$ or large $F$, where
+\[
+ \boxed{
+ F=\frac{(RSS_0-RSS_1)/r}{RSS_1/df_1}
+ \ \sim\ F_{r,df_1}\quad(H_0).
+ }
+\]
+Under $H_0$:
+$(RSS_0-RSS_1)/\sigma^2\sim\chi^2_r$ and
+$RSS_1/\sigma^2\sim\chi^2_{df_1}$,
+independently.
+The numerator measures improvement per added
+parameter; the denominator estimates $\sigma^2$.
+
+\textbf{Decision rule.}
+Reject $H_0$ if $F>F_{r,df_1;1-\alpha}$,
+where $F_{r,df_1;1-\alpha}$ is the lower-tail
+$(1-\alpha)$ quantile.
+$p=\Pr(F_{r,df_1}\ge f_{\rm obs})$.
+Equivalently,
+\[
+ \Lambda<
+ \left(1+\frac{r}{df_1}
+ F_{r,df_1;1-\alpha}\right)^{-N/2},
+ \Lambda=\left(1+\frac{rF}{df_1}\right)^{-N/2}.
+\]
+For one restriction, $F=T^2$:
+the $F$-test equals the corresponding two-sided
+$t$-test.
+
+\textbf{Nested-model ANOVA / $F$ table.}
+\[
+ \begin{array}{lccc}
+ \text{Source}&SS&df&MS\\ \hline
+ \text{Added}&RSS_0-RSS_1&r&
+       (RSS_0-RSS_1)/r\\
+ \text{Full}&RSS_1&df_1&RSS_1/df_1\\ \hline
+ \text{Reduced}&RSS_0&df_0&
+ \end{array}
+\]
+$F=MS_{\rm added}/MS_{\rm full\ residual}$.
+SS and df add:
+$RSS_0=(RSS_0-RSS_1)+RSS_1$,
+$df_0=r+df_1$.
+
+\textit{Overall regression test, with intercept:}
+For $p$ full-model coefficients including
+the intercept, test that all $p-1$ slopes vanish.
+The reduced model has
+$RSS_0=SS_T=\sum_i(Y_i-\bar Y)^2$;
+\[
+ F=\frac{(SS_T-RSS)/(p-1)}{RSS/(N-p)}
+ \sim F_{p-1,N-p}\quad(H_0).
+\]
+The table sources are regression, residual, total,
+with df $p-1$, $N-p$, $N-1$ respectively.
+
+\textit{One-way ANOVA special case:}
+$p=J$, so
+$F=[SS_G/(J-1)]/[SS_W/(N-J)]$.
+
+\end{multicols}
+
+\end{document}

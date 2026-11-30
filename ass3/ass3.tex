@@ -1,0 +1,673 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{color}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{minted}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{comment}
+%\renewcommand\baselinestretch{1.5}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{Rstyle}{
+    language=R,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Question heading: title on the left, marks on the right
+\newcommand{\question}[2]{%
+  \par\bigskip
+  \noindent{\large\bfseries #1\hfill[#2]}\par\smallskip}
+\newcommand{\mk}[1]{\textit{(#1)}}
+\newcommand{\iid}{\stackrel{\text{iid}}{\sim}}
+
+\begin{document}
+
+\begin{center}
+  {\Large STAT2904 -- Assignment 3}\\[6pt]
+  {\Large Due: 09 October 2026 @ 4pm}\\[6pt]
+  {\Large Maxwell Hanks - s5036543}
+\end{center}
+
+\bigskip
+
+\textbf{STAT2904}: \textit{Complete Exercises 1--5 for a maximum of 50 marks and a total of 10\%.}
+
+\textbf{All students}: \textit{Exercise 6 is a bonus question. A complete and correct solution of this
+question earns you an extra 1\% for this assignment.}
+
+\textit{Note that some questions involve \textbf{interpretation and communication of results in the
+form of an audio recording} which you upload onto Blackboard as an audio file.}
+
+\begin{center}\textbf{PLEASE SEE NEXT PAGE}\end{center}
+
+\newpage
+
+%======================================================================
+\question{Question 1.}{7 marks}
+
+Measurements from a physics lab machine follow a normal distribution with some mean $\mu$ and
+some variance $\sigma^2$. To investigate the precision of this machine, 18 independent measurements,
+$X_1, X_2, \ldots, X_{18}$, are taken from this machine at random times over a period of three days.
+Based on the value of the sample variance
+\[
+  S^2 = \frac{1}{17}\sum_{i=1}^{18} (X_i - \bar{X})^2,
+\]
+two competing confidence intervals for the unknown variance $\sigma^2$ are proposed:
+\begin{center}
+\begin{tabular}{ll}
+  Ross's interval: & $\left(0.563\, S^2,\ 2.247\, S^2\right)$, \\[4pt]
+  Alan's interval: & $\left(0.598\, S^2,\ 2.653\, S^2\right)$.
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=(\alph*)]
+  \item \mk{1 mark} State the distribution of the transformed random variable, $17\,S^2/\sigma^2$.
+
+  % ------- SOLUTION ---------
+  \textcolor{blue}{
+  Since each $X_i$ is independent and $n=18$, then:
+  $$\boxed{\frac{17S^2}{\sigma^2} \sim \chi^2_{17}}$$
+  }
+  
+  \item \mk{4 marks} Using your result from part (a), or otherwise, show that both intervals will
+        contain the unknown $\sigma^2$ with 95\% confidence.
+
+  % ------- SOLUTION ---------
+  \textcolor{blue}{
+  Ross' interval:
+  $$\mathbb P(0.563S^2 < \sigma^2 < 2.247S^2)=\mathbb P\left(\frac{17}{2.247} < \frac{17S^2}{\sigma^2} < \frac{17}{0.563}\right)$$
+  $$\implies \mathbb P(7.566 < \chi^2_{17}<30.195)$$
+  Since the 2.5\% and 97.5\% quantiles of $\chi^2_{17}$ are 7.564 and 30.191 respectively, we can approximate that $\mathbb P(7.566 < \chi^2_{17}<30.195)\approx 0.975-0.025\approx 0.95$, hence Ross' interval contains $\sigma^2$ with 95\% confidence.\\
+  \\
+  Alan's interval:
+  $$\mathbb P(0.598S^2 < \sigma^2 < 2.653S^2)=\mathbb P\left(\frac{17}{2.653} < \frac{17S^2}{\sigma^2} < \frac{17}{0.598}\right)$$
+  $$\implies\mathbb P(6.401 < \chi^2_{17}<28.428)$$
+  The cumulative probabilities of 6.401 and 28.428 are approximately 1\% and 96\% respectively, so $\mathbb P(6.401 < \chi^2_{17}<28.428)\approx 1-0.01-0.04\approx0.95$, hence Alan's interval contains $\sigma^2$ with 95\% confidence.
+  }
+    
+  \item \mk{2 marks} Which of these two 95\% confidence intervals is ``better''? Briefly justify your
+        choice.
+
+    % ------- SOLUTION ---------
+  \textcolor{blue}{
+  Ross' interval has approximately equal sized tails (symmetrical about 2.5\%), and will still hold a 95\% confidence interval while being shorter for every observed $S^2$. This is because Ross has length 1.684 and Alan has 2.055, hence same coverage for shorter distance.
+  }
+\end{enumerate}
+
+%======================================================================
+\question{Question 2 (Prior and posterior beliefs)}{11 marks}
+
+Let's re-consider the Skittles versus M\&Ms example from the lectures. Suppose that our
+prior belief about the underlying true proportion $p$ of Skittles is characterized by
+\[
+  f(p) \;\propto\; (1-p)^7, \qquad 0 \le p \le 1 .
+\]
+
+\begin{enumerate}[label=(\alph*)]
+  \item \mk{1 mark} Graph this prior belief $f(p)$ as a function of $p$ across the range $0 \le p \le 1$.
+
+    \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\linewidth]{priorbelief.png}
+    \caption{Prior belief $f(p)\propto (1-p)^7$}
+    \label{fig:my_image_label}
+\end{figure}
+
+
+  
+  \item \mk{1 mark} Qualitatively describe our prior belief. In particular, around what values of $p$
+        is our prior belief the strongest, and around what values of $p$ is our prior belief the
+        weakest?
+
+    % ------- SOLUTION ---------
+      \textcolor{blue}{
+      The prior belief vs p are fairly inversely proportional, with $p$ strongest around $p\approx 0$ and weakest when $p\gtrapprox 0.5$.
+      }
+
+  
+  \item \mk{2 marks} After carrying out our experiment, we observed $x = 23$ Skittles out of $n = 47$
+        samples. Show how our prior belief should be updated after observing these data by
+        computing the posterior belief.
+
+    % ------- SOLUTION ---------
+      \textcolor{blue}{
+      With a prior belief of $f(p)\propto (1-p)^7$, $p$ has a Beta prior: $p\sim\mathrm{Beta}(1,8)$. With $x=23$ successes out of $n=47$, the binomial likelihood is:
+      $$\mathcal{L}(p)\propto p^{23}(1-p)^{47-23}=p^{23}(1-p)^{24}$$
+      Hence the posterior distribution is proportional to $f(p\mid x)\sim\mathcal{L}(p)f(p)$, so:
+      $$f(p\mid x) \propto p^{23}(1-p)^{24}(1-p)^{7}=p^{23}(1-p)^{31}$$
+      Hence $p\mid X \sim \mathrm{Beta}(24,32)$, so posterior density is:
+      $$\boxed{f(p\mid x) = \frac{1}{\mathrm{Beta}(24,32)}p^{23}(1-p)^{31},\quad 0\le p \le 1.}$$
+      }
+
+    \newpage
+  
+  \item \mk{1 mark} Plot the posterior belief from part (c) over the range $0 \le p \le 1$.
+
+    \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\linewidth]{posterior.png}
+    \caption{Posterior belief}
+    \label{fig:my_image_label}
+\end{figure}
+
+
+  \item \mk{1 mark} Qualitatively describe how our belief about $p$ has changed after observing
+        the data.
+
+    % ------- SOLUTION ---------
+      \textcolor{blue}{
+      The posterior $f(p\mid x)$ is now much more normally concentrated about $p\approx 0.43$.
+      }
+
+  \item \mk{3 mark} Construct and interpret a 95\% credible interval for the underlying true
+        proportion $p$ based on our posterior belief.
+
+    % ------- SOLUTION ---------
+    \textcolor{blue}{
+    A 95\% credible interval can be formed by utilising the
+    \texttt{qbeta(p, shape1, shape2)} function in \texttt{R}.
+    Given 95\% posterior probability, our $p$ upper and lower bounds are given by
+    $0.025, 0.975$ respectively, hence: \\
+    \texttt{> qbeta(0.025, 24, 32), qbeta(0.975, 24, 32)} \\
+    {}\texttt{[1] 0.3030369, 0.5589416} \\
+    This means that given the observed data and our prior belief, there is a 95\%
+    posterior probability that the true proportion $p$ lies between $(0.303,0.559)$.
+    }
+
+  
+  \item \mk{2 marks} By comparing all priors and posteriors that we covered in class, tutorials,
+        and this assignment question, comment on:
+        \begin{enumerate}[label=(\roman*)]
+          \item the effect of the prior belief on the posterior belief;
+
+          % ------- SOLUTION ---------
+          \textcolor{blue}{
+          The prior belief favours relatively small values of $p$, pulling the posterior distribution towards smaller values. Previously with e.g., Maxwell's/Jack's posterior, they had $\mathrm{Beta}(25,26)$ and $\mathrm{Beta}(24,25)$ respectively, so fairly central mean ($\approx 0.5$) similar to the observed sample proportion.
+          }
+  
+          \item the effect of the data on the posterior belief.
+
+          % ------- SOLUTION ---------
+          \textcolor{blue}{
+          The observed data suggests a much larger value of $p$ than prior, since 23 of 47 Skittles were observed giving $\hat p\approx 0.489$. As a result, the data shifts the posterior substantially upward from prior and concentrates it around values more consistent with observations.
+          }
+  
+        \end{enumerate}
+\end{enumerate}
+
+\newpage
+%======================================================================
+\question{Question 3 (Confidence interval for a bound parameter)}{11 marks}
+
+Let $X_1, X_2, \ldots, X_n \iid \mathrm{Uniform}(-\theta, \theta)$, where $\theta \ge 0$ is an unknown parameter.
+
+\begin{enumerate}[label=(\alph*)]
+  \item \mk{2 marks} State the distribution of $U_1 = |X_1|/\theta$.
+
+    % ------- SOLUTION ---------
+          \textcolor{blue}{
+          For $\theta>0$, then $X_1\sim \mathrm{Uniform}(-\theta,\theta)$. Letting $U_1=|X_1|/\theta$, since $|X_1|\in[0,\theta]$, then $U_1\in[0,1].$ Then for $0\le u\le 1$:
+          \begin{align*}
+              F_{U_1}(u) &= \mathbb{P}\left( \frac{|X_1|}{\theta} \le u \right) \\
+              & = \mathbb{P}(-\theta u\le X_1\le \theta u) \\
+              & = \frac{2\theta u}{2\theta} = u.
+          \end{align*}
+          Hence, $\boxed{U_1\sim\mathrm{Uniform}(0,1)}$.
+          }
+
+
+  \item \mk{2 marks} Show that the MLE of $\theta$ is given by
+        $\hat{\theta} = \max\{|X_1|, |X_2|, \ldots, |X_n|\}$.
+
+    % ------- SOLUTION ---------
+          \textcolor{blue}{
+          The density of each $X_i$ is:
+          \[
+          f(x_i;\theta)=
+          \begin{cases}
+              \displaystyle \frac{1}{2\theta}, & |x_i|\le \theta,\\
+              0, & \mathrm{otherwise}
+          \end{cases}
+          \]
+          Hence the likelihood is:
+          $$\mathcal L(\theta) = \prod_{i=1}^nf(x_i;\theta) = \left(\frac{1}{2\theta}\right)^n \mathbf{1} \quad \{|x_i|<\theta \ \forall i\}$$
+          Our condition $\{|x_i|<\theta \ \forall i\}$ is equivalent to $\max_{1\le i \le n}|x_i|\le \theta$, so:
+          $$\mathcal L(\theta)=\left(\frac{1}{2\theta}\right)^n \mathbf{1} \left\{\max_{1\le i \le n}|x_i|\le \theta\right\}$$
+          So for all valid values of $\theta$, then $\mathcal L(\theta)\propto \theta^{-n}$ which is strictly decreasing in $\theta$. Hence, the likelihood is maximised by choosing the smallest $\theta$, therefore:
+          $$\boxed{\hat{\theta} = \max\{|X_1|, |X_2|, \ldots, |X_n|\}}$$
+          }
+          
+  \item \mk{2 marks} Using part (a), or otherwise, show that $U_{(n)} = \hat{\theta}/\theta$ has cumulative distribution
+        given by
+        \[
+          \mathbb P\big(U_{(n)} \le u\big) =
+          \begin{cases}
+            0, & u < 0 \\
+            u^n, & 0 \le u \le 1 \\
+            1, & u > 1
+          \end{cases}
+        \]
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Since $\hat\theta = \max\{|X_1|,\dots,|X_n|\}$, we have:
+          $$U_{(n)} = \frac{\hat\theta}{\theta} = \max\left( \frac{|X_1|}{\theta},
+          \dots,\frac{|X_n|}{\theta}\right)$$
+          $$=\max(U_1,\dots,U_n)$$
+          Hence, for $0\le u\le 1$:
+          \begin{align*}
+              \mathbb P(U_{(n)} \le u) & = \mathbb P(U_1 \le u, \dots,U_n\le u) \\
+              & = \prod_{i=1}^n \mathbb P(U_i \le u) \\
+              & = u^n
+          \end{align*}
+          Since each $U_i\in[0,1]$, then each maximum must also be within $[0,1]$, so $\mathbb P(U_{(n)}\le u)=0$ if $u<0$ and likewise $\mathbb P(U_{(n)}\le u) = 1$ for $u>1$ thus:
+          \[
+          \boxed{\mathbb P\big(U_{(n)} \le u\big) =
+          \begin{cases}
+            0, & u < 0 \\
+            u^n, & 0 \le u \le 1 \\
+            1, & u > 1
+          \end{cases}}
+        \]
+          }
+          
+  \item \mk{1 mark} Is $U_{(n)}$ a pivot quantity for $\theta$? Briefly explain your answer.
+
+  % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Since $U_{(n)}$ is a function of the data and the parameter $\theta$, and its distribution does not depend on $\theta$, it is indeed a pivot quantity for $\theta$.
+          }
+
+    
+  \item \mk{1 mark} Using part (c), or otherwise, find a pair of critical values $a$ and $b$ such that
+        $\mathbb P\big(a \le U_{(n)} \le b\big) = 95\%$.
+
+% ------- SOLUTION ---------
+          \textcolor{blue}{
+          Since $F_U(u)=u^n$ for $u\in[0,1]$, we want $\mathbb P(a \le U_{(n)} \le b)=0.95$. We can look at the individual tails as follows:
+          $$\mathbb P(a \le U_{(n)}) = 0.025, \qquad \mathbb P(U_{(n)} \le b) = 0.975$$
+          Thus,
+          $$a^n = 0.025 \implies a = 0.025^{1/n}$$
+          $$b^n = 0.975 \implies b = 0.975^{1/n}$$
+          Hence,
+          $$\boxed{\mathbb P\left(0.025^{1/n} \le U_{(n)} \le 0.975^{1/n}\right) = 0.95}$$
+          }
+
+          
+  \item \mk{2 marks} A sample of $n = 7$ observations is taken from this distribution, giving the
+        following data values:
+        \[
+          1.421 \qquad -1.197 \qquad 0.476 \qquad 1.106 \qquad -2.456 \qquad 1.865 \qquad -0.581
+        \]
+        Using parts (d) and (e), or otherwise, construct and interpret a 95\% confidence interval
+        for $\theta$ based on these data.
+
+    % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Given our MLE is the maximimum of the absolute value of observations, our $\hat\theta = 2.456$.
+          From part (e), we can construct our critical values as $0.025^{1/7}\approx0.591$ and $0.975^{1/7}\approx 0.9964$, so
+          $$\mathbb P\left(a\le \frac{\hat\theta}{\theta} \le b\right) = 0.95$$
+          Rearranging gives a confidence interval of $(\hat\theta / b, \hat\theta / a) \approx \boxed{(2.465, 4.160)}$. 
+          }
+
+          
+  \item \mk{1 mark} [\textbf{Audio question}]: A STAT2004 student concludes that ``\textit{there is a 95\%
+        chance that the true $\theta$ is contained within the interval calculated in part (f)}''. Do you
+        agree with this conclusion? Briefly explain why, or why not.
+\end{enumerate}
+\newpage
+
+%======================================================================
+\question{Question 4 (Hypothesis testing for a failure probability)}{11 marks}
+
+Suppose that a current industry-standard engineering model predicts that a certain type of
+concrete block will have a 40\% chance of failure when subject to a two-tonne load. A civil
+engineer wants to test the accuracy of this claim by obtaining 50 independent samples of
+such blocks, subjecting each to a two-tonne load and then recording the total number $X$
+of blocks that broke. She decides that she will reject the claim $H_0: p = 0.4$ in favour of
+$H_1: p \ne 0.4$ if $X \le 15$ or $X \ge 26$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item \mk{1 mark} What is the significance level $\alpha$ of this test?
+
+  % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Under the null $H_0:p=0.4$, the number of blocks that fail is $X\sim \mathrm{Bi}(50,0.4)$:
+          \begin{align*}
+              \alpha & = \mathbb P_{H_0}(X\le 15\cup X\ge 26) \\
+              & = \mathbb P_{H_0}(X\le 15 \mid p = 0.4) + \mathbb P_{H_0}(X\ge 26 \mid p=0.4) \\
+              & = \sum_{x=0}^{15}\binom{50}{x}(0.4)^x(0.6)^{50-x}+\sum_{x=26}^{50} \binom{50}{x} (0.4)^x(0.6)^{50-x} \\
+          \end{align*}
+          $$\boxed{\therefore \alpha \approx 0.153}$$
+          }
+
+  \item \mk{2 marks} Graph the power of this test as a function of $p$.
+
+  % ------- SOLUTION ---------
+    \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\linewidth]{powerfunction.png}
+    \caption{Power function}
+    \label{fig:my_image_label}
+\end{figure}
+    
+\end{enumerate}
+
+The civil engineer proposes an alternative model for predicting the chance of failure of
+concrete blocks. Under the alternative model, the probability of failure for this type of
+concrete block is predicted to be 50\%. She wants to test whether her new model is more
+accurate than the current industry standard.
+
+\begin{enumerate}[label=(\alph*), resume]
+  \item \mk{3 marks} Construct a likelihood ratio test (LRT) of $H_0: p = 0.4$ versus $H_1: p = 0.5$
+        based on the number of failures $X$ from 50 trials.
+
+    % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Consider the likelihood ratio $\Lambda(x)$ for $H_0:p=0.4$ vs $H_1:p=0.5$:
+          $$\Lambda(x)=\frac{\mathcal L(0.4 ;x)}{\mathcal L(0.5 ; x)}$$
+          Given $\mathcal L(p;x) = \binom{50}{x}p^x(1-p)^{50-x}$, $\Lambda(x)$ becomes:
+          \begin{align*}
+              \Lambda(x) & = \frac{\binom{50}{x}(0.4)^x(0.6)^{50-x}}{\binom{50}{x}(0.5)^x(0.5)^{50-x}} \\
+              & = \left( \frac{0.4}{0.5} \right)^x \left( \frac{0.6}{0.5} \right)^{50-x} \\
+              & = \left( \frac{6}{5} \right)^{50} \left( \frac{2}{3} \right)^{x}
+          \end{align*}
+          The likelihood ratio test rejects $H_0$ in favour of $H_1$ when
+\[
+\Lambda(X) < k,
+\]
+for some constant $k$ chosen to give the desired significance level.
+          }
+
+          
+  \item \mk{1 mark} Show that the LRT is equivalent to the test with rejection region $\{X \ge c\}$
+        for some cutoff $c$.
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+Since $0<2/3<1$, the likelihood ratio $\Lambda(x)$ is strictly decreasing in $x$. Therefore, rejecting when $\Lambda(X)<k$ is equivalent to rejecting when $X$ is sufficiently large. Hence, for some integer cutoff $c\in\{0,\ldots,50\}$, the rejection region can be written as $\boxed{\{X\ge c\}}.$
+}
+
+          
+  \item \mk{1 mark} Changes in industry standards should not be taken lightly, so a significance
+        level of 1\% is often used in engineering instead of 5\%. Find the cutoff value $c$ for
+        carrying out this test at the 1\% significance level.
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+          For LRT, rejection region is $\{X\ge c\}$. At 1\% significance, we must solve:
+          $$c=\min\{ k\in\mathbb Z: \mathbb P_{H_0}(X\ge k)\le 0.01\}$$
+          Since $X\sim \mathrm{Bin}(50,0.4)$ under $H_0$:
+          $$\mathbb P(X\ge 28) =0.0160> 0.01,\qquad \mathbb P(X\ge 29) = 0.00762<0.01$$
+          so $\boxed{c=29}$, and the 1\%-level LRT is to reject $H_0$ if $X\ge 29$.
+          }
+
+          
+  \item \mk{1 mark} If the alternative model is actually correct, what is the power of this test?
+
+  % ------- SOLUTION ---------
+          \textcolor{blue}{
+          If the alternate model is correct, then $p=0.5$, so $X\sim \mathrm{Bin}(50,0.5)$. The test rejects $H_0$ if $X\ge 29$ so power at $p=0.5$ is:
+          \begin{align*}
+              \mathrm{power} & = \mathbb P_{0.5} (X\ge 29) \\
+               & = 1 - \mathbb P_{0.5}(X\le 28) \\
+               & \approx 0.1611
+          \end{align*}
+          Hence $\boxed{\mathrm{power\approx 16.1\%}}$.
+          }
+          
+  \item \mk{2 marks} What sample size is needed to increase the power of this test to 90\%, while
+        keeping the level of the test at 1\%?
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+          To keep test at level 1\%, choose smallest cutoff $c$ such that $\mathbb P_{0.4}(X\ge c) \le 0.01$, $X\sim\mathrm{Bin}(n,0.4)$. Using \texttt{R}, we can determine $n,c,\mathrm{power}$:
+          }
+          \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+              for (n in 1:1000) {
+                  c <- min(which(
+                    sapply(0:(n + 1), function(k)
+                      1 - pbinom(k - 1, n, 0.4)
+                    ) <= 0.01
+                  )) - 1
+                  
+                  power <- 1 - pbinom(c - 1, n, 0.5)
+                  
+                  if (power >= 0.90) {
+                    print(c(n = n, c = c, power = power))
+                    break
+                  }
+                }
+          \end{minted}
+          \textcolor{blue}{
+          Our result yields \texttt{n = 322, c = 150, power = 0.90007}. Hence $\boxed{n=322}$.
+          }
+\end{enumerate}
+
+\newpage
+%======================================================================
+\question{Question 5 (STAT2904 only)}{10 marks}
+
+Let $X_1, X_2, \ldots, X_n$ be an iid sample from a continuous distribution with pdf
+\[
+  f_\theta(x) = \frac{2x}{\theta^2}, \qquad 0 \le x \le \theta,
+\]
+where $\theta > 0$ is an unknown parameter.
+
+\begin{enumerate}[label=(\alph*)]
+  \item \mk{2 marks} Derive the MLE $\hat{\theta}$ of $\theta$.
+
+  % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Our likelihood is given by:
+          \begin{align*}
+          \mathcal L(\theta) & = \prod_{i=1}^n \frac{2X_i}{\theta^2} \mathbf{1}(0\le X_i\le \theta) \\
+          & = \frac{2^n}{\theta^{2n}}\left(\prod_{i=1}^nX_i\right)\mathbf{1}(\theta\ge X_{(n)})
+          \end{align*}
+          Where $X_{(n)}=\max\{X_1,\dots,X_n\}$. For $\theta\ge X_{(n)}, \mathcal L(\theta)\propto \theta^{-2n}$ which is decreasing in $\theta$, so:
+          $$\boxed{\hat\theta_{\mathrm{MLE}} = X_{(n)} = \max(X_1,\dots,X_n)}$$
+          }
+
+          
+  \item \mk{2 marks} Find the cdf of $\hat{\theta}$.
+
+  % ------- SOLUTION ---------
+          \textcolor{blue}{
+          For $0\le x\le \theta$,
+          $$F_X(x)=\int_0^x \frac{2t}{\theta^2}\,dt = \frac{x^2}{\theta^2}$$
+          Hence,
+          \begin{align*}
+              F_{\hat\theta}(t) & = \mathbb P(\hat\theta \le t) \\
+              & = \mathbb P(X_1\le t,\dots,X_n\le t) \\
+              & = \prod_{i=1}^n \mathbb P(X_i\le t) = (F_X(t))^n
+          \end{align*}
+          So,
+          $$\boxed{F_{\hat\theta}(t) = 
+          \begin{cases}
+              0, & t < 0, \\
+              \displaystyle \left(\frac{t}{\theta}\right)^{2n}, & 0\le t\le \theta, \\
+              1, & t > \theta
+          \end{cases}}$$
+          }
+
+          
+  \item \mk{1 mark} Using part (b), construct a pivot for the parameter $\theta$ via the cumulative
+        probability transform method. State the distribution of your pivot variable.
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+          By cumulative probability transform, if $Y$ is continuous with CDF $F_Y$, then $F_Y(Y)\sim \mathrm{Uniform}(0,1)$, hence taking $Y=\hat\theta$, $U=F_{\hat\theta}(\hat\theta)=\left(\frac{\hat\theta}{\theta}\right)^{2n}$, so a pivot for $\theta$ is:
+          $$\boxed{U=\left( \frac{\hat\theta}{\theta} \right)^{2n}}$$
+          with distribution $\boxed{U\sim \mathrm{Uniform(0,1)}}$.
+          }
+          
+  \item \mk{2 marks} Using your pivot from part (c), show that \textit{any} interval of the form,
+        \[
+          \left( \frac{X_{(n)}}{(a + 0.95)^{1/2n}},\ \frac{X_{(n)}}{a^{1/2n}} \right),
+          \qquad 0 \le a \le 0.05,
+        \]
+        defines a 95\% confidence interval for $\theta$.
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+          From (c), for any $0\le a\le 0.05$:
+          \begin{align*}
+              \mathbb P(a < U < a + 0.95) & = 0.95, \\
+              \mathbb P\left( a < \left( \frac{X_{(n)}}{\theta} \right)^{2n} < a+ 0.95 \right) & = 0.95, \\
+              \mathbb P\left( a^{1/2n} < \frac{X_{(n)}}{\theta} < (a + 0.95)^{1/2n} \right) & = 0.95, \\
+              \mathbb P\left( \frac{X_{(n)}}{(a+0.95)^{1/2n}} < \theta < \frac{X_{(n)}}{a^{1/2n}} \right) & = 0.95,
+          \end{align*}
+          Hence for any $0\le a \le 0.05,$
+          $$\boxed{\left( \frac{X_{(n)}}{(a + 0.95)^{1/2n}},\ \frac{X_{(n)}}{a^{1/2n}} \right)}$$
+          is a 95\% confidence interval for $\theta$.
+          }
+
+          
+  \item \mk{2 marks} Find the value $a$ that minimises the length of the interval from part (d).
+
+  % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Since when $a=0$ the upper endpoint tends towards $+\infty$, it's likely that $a=0.05$ is the solution, to double check, we can let our length of confidence be given by:
+          \begin{align*}
+              L(a) & = \frac{X_{(n)}}{a^{1/2n}} - \frac{X_{(n)}}{(a+0.95)^{1/2n}} \\
+              & = X_{(n)}[a^{-1/2n} - (a+0.95)^{1/2n}] \\
+              \therefore L'(a) & = X_{(n)}(-1/2n)[(a+0.95)^{-1/2n-1} - a^{-1/2n - 1}]
+          \end{align*}
+          Since $a+0.95>a$, $(a+0.95)^{-1/2n-1} < a^{-1/2n-1}$, so $L'(a)<0$ for $0< a \le 0.05$, hence minimum occurs at $\boxed{a=0.05}$. 
+          }
+
+          
+  \item \mk{1 mark} Enumerate the shortest 95\% confidence interval for $\theta$ based on the following
+        realisations from $f_\theta(x)$: \quad 1.227 \quad 3.829 \quad 4.813 \quad 4.874 \quad 5.142.
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Our $X_{(n)} = \max(1.227, 3.829, 4.813, 4.874, 5.142) = 5.142$. The shortest 95\% confidence interval occurs at $a=0.05$:
+          $$\left( X_{(n)}, \frac{X_{(n)}}{0.05^{1/2n}} \right)$$
+          Letting $n=5, X_{(n)}=5.142$, the 95\% shortest confidence interval for $\theta$ is $\boxed{(5.142, 6.938)}$.
+          }
+\end{enumerate}
+
+\newpage
+%======================================================================
+\question{Question 6 (Bonus Question for all students)}{4 marks}
+
+Let $X_1, X_2, \ldots, X_{17}$ be a random sample of size $n = 17$ coming from some arbitrary continuous
+distribution with unknown population median, $m$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item Show that the interval,
+        \[
+          \big[\, X_{(5)},\ X_{(13)} \,\big],
+        \]
+        defines an (approximate) 95\% confidence interval for the population median, $m$. Here,
+        $X_{(5)}$ denotes the fifth smallest observation, and $X_{(13)}$ denotes the fifth largest
+        observation.
+
+        % ------- SOLUTION ---------
+          \textcolor{blue}{
+          Let $X_{(1)} < X_{(2)} < \dots < X_{(17)}$ denote the order statistics. Since distribution is continuous, no ties can occur.
+          \\
+          Since $m$ is population median, $\mathbb P(X_i<m)=\mathbb P(X_i>m) = 0.5$. Define $Y$ as the number of $X_i<m$, then $Y\sim \mathrm{Bin(17, 0.5)}$.
+          \\
+          For $\mathbb P(m\in[X_{(5)}, X_{(13)}])$, equivalently, $\mathbb P(5\le Y\le12)$, so:
+          \begin{align*}
+              \mathbb P(5 \le Y \le 12) & = \sum_{y=5}^{12} \binom{17}{y}\left(\frac{1}{2}\right)^{17} \\
+              & = 1-\mathbb P(Y \le 4) - \mathbb P(Y \ge 13) \\
+              & = 1 - 2\mathbb P(Y\le 4) \qquad (\mathrm{by \ symmetry)} \\
+              & \approx 0.95096
+          \end{align*}
+          Hence $\big[\, X_{(5)},\ X_{(13)} \,\big]$ denotes an approximate 95\% confidence interval.
+          }
+\end{enumerate} 
+
+Confidence intervals such as these for the population median are intriguing because they
+depend only on order statistics and do not require any actual model for the underlying
+distribution of the data!
+
+\begin{enumerate}[label=(\alph*), resume]
+  \item Suppose the underlying population distribution is actually $t_2$, which has a median (and
+        mean) equal to 0. Using computer simulations, or otherwise, compare the relative
+        merits of the interval from part (a) and the classical $\bar{X} \pm t_{16}^{(0.975)}\, S/\sqrt{17}$
+        confidence interval for capturing the true mean/median of 0.
+
+        You may use the following \texttt{R} code to simulate $n = 17$ observations from a $t_2$ distribution:
+\begin{verbatim}
+> rt(17, 2)
+\end{verbatim}
+
+See next page for solution.
+
+\newpage
+
+% ------- SOLUTION ---------
+          \textcolor{blue}{
+          For a $t_2$ population, the two intervals behave differently since $t_2$ has heavy tails due to infinite variance. Using a simulation in \texttt{R},
+          }
+
+          \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+                B <- 100000
+                n <- 17
+                
+                cover_order <- numeric(B)
+                cover_t <- numeric(B)
+                length_order <- numeric(B)
+                length_t <- numeric(B)
+                
+                for (b in 1:B) {
+                  x <- rt(n, 2)
+                
+                  # Distribution-free median CI
+                  xs <- sort(x)
+                  lower1 <- xs[5]
+                  upper1 <- xs[13]
+                
+                  cover_order[b] <- (lower1 < 0 & 0 < upper1)
+                  length_order[b] <- upper1 - lower1
+                
+                  # Classical t interval
+                  lower2 <- mean(x) - qt(0.975, 16) * sd(x) / sqrt(n)
+                  upper2 <- mean(x) + qt(0.975, 16) * sd(x) / sqrt(n)
+                
+                  cover_t[b] <- (lower2 < 0 & 0 < upper2)
+                  length_t[b] <- upper2 - lower2
+                }
+                
+                mean(cover_order)
+                mean(cover_t)
+                
+                mean(length_order)
+                mean(length_t)
+          \end{minted}
+          \textcolor{blue}{With the following output:}
+          \scriptsize{
+          \begin{verbatim}
+                cover_order =   0.95033
+                cover_t =       0.96334
+                length_order =  1.56776
+                length_t =      2.38359
+          \end{verbatim}
+          }
+          \normalsize
+          \textcolor{blue}{
+          We can see that the order statistic has essentially $\mathbb P(X_{(5)} < 0 < X_{(13)})\approx 0.95$ as we showed in (a). This is expected since its construction only uses 0 for population median and is not dependent on variance. Contrarily, the classical $\bar{X} \pm t_{16}^{(0.975)}\, S/\sqrt{17}$ interval is derived under a normal population assumption. For a $t_2$ population, this assumption is violated and more importantly, the variance is infinite. Consequently, $S$ can become very large when a sample contains a substantial outlier/observation, causing the resulting CI to be potentially wide and unstable. So, for this population, the order-statistic is preferable for estimating common mean/median to be 0, due to approximate 95\% confidence and more robust to extreme observations.
+          }
+\end{enumerate}
+
+\end{document}

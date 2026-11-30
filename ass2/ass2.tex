@@ -1,0 +1,737 @@
+\documentclass[a4paper, 12pt]{letter}
+\usepackage[a4paper,left=0.75in,right=0.75in,top=1in,bottom=1in]{geometry}
+\usepackage{color}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{minted}
+\usepackage{comment}
+%\renewcommand\baselinestretch{1.5}
+\usepackage{enumerate}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinestyle{Rstyle}{
+    language=R,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single
+}
+
+
+
+%\voffset=-1cm \hoffset=-1.75cm 
+\pagestyle{empty}
+
+
+\begin{document}
+
+
+\begin{center}
+{\Large Advanced Statistical Modelling \& Analysis (STAT2904) \\ Assignment 2 \\ Maxwell Hanks, s5036543} \\
+\medskip
+Submit your solutions via Blackboard as a single PDF file with A4 page size. \\
+\smallskip
+Due Friday 11 September at 4:00 pm
+\end{center}
+
+{\bf STAT2904:} Complete Exercises 1–5 for a maximum of 50 marks and a total of 10\%.
+
+\bigskip
+
+\begin{enumerate}
+
+%------------------------------------------------------------
+\item (10 marks) This question builds on problems from Assignment 1. You may use results obtained in Assignment 1 without re-deriving them.
+\smallskip
+
+In Question 1 of Assignment 1 we saw the Rayleigh distribution, which has probability density function
+\[
+    f(x; \theta)
+    =
+    \frac{x}{\theta}
+    \exp\left(-\frac{x^2}{2\theta}\right),
+    \qquad x>0,\ \theta>0.
+\]
+
+Let $X_1,\ldots,X_n$ be a random sample from this distribution. It may help to know that
+    \[
+        \mathbb{E}_{\theta}(X^2)=2\theta
+        \qquad \text{and} \qquad 
+        \mathbb{E}_{\theta}(X^4)=8\theta^2.
+    \]
+
+\begin{enumerate}[(a)]
+    \item Determine the expected information in the sample by {\bf both}: (i) taking the expectation of the observed information; {\bf and} (ii) calculating the variance of the score function. Verify that the two calculations give the same result. \hfill [3~marks]
+
+    \vspace{5mm}
+    \textcolor{blue}{
+    i.) The expected information $\mathcal{I}(\theta)$ can be calculated by taking expectation of observed information:
+    $$\mathcal{I}(\theta) = \mathbb{E}_\theta(\mathcal{J}(\theta))= -\mathbb{E}_\theta \left[ \mathcal U'(\theta)\right]$$
+    In Assignment 1, $\mathcal{U}(\theta)$ was determined to be $-\frac{n}{\theta} + \frac{1}{2\theta^2}\sum_{j=1}^nx_j^2$, hence:
+    \begin{align*}
+        \mathcal{J}(\theta) &= -\mathcal U'(\theta) = -\frac{n}{\theta^2} + \frac{1}{\theta^3} \sum_{j=1}^n X_j^2 \\
+        \implies \mathcal I(\theta) &= -\frac{n}{\theta^2} + \frac{1}{\theta^3} \mathbb E_\theta \left[ \sum_{j=1}^n X_j^2 \right] \\
+        &=-\frac{n}{\theta^2} + \frac{1}{\theta^3}(2n\theta) = \frac{n}{\theta^2}
+    \end{align*}
+    $$\boxed{\therefore \mathcal I(\theta) = \frac{n}{\theta^2}}$$
+    }
+    
+    \vspace{5mm}
+    
+    \textcolor{blue}{
+    ii.) Additionally, expected information can be variance of score function:
+    \begin{align*}
+        \mathcal{I}(\theta) & = \text{Var}_\theta[\mathcal U(\theta)] \\
+        &= \text{Var}_\theta \left[ -\frac{n}{\theta} + \frac{1}{2\theta^2}\sum_{j=1}^nx_j^2 \right] \\
+        &=\frac{1}{4\theta^4} \text{Var}_\theta \left( \sum_{j=1}^n X_j^2 \right) \\
+        &=\frac{1}{4\theta^4} \cdot n\text{Var}_\theta (X^2) \\
+        &=\frac{1}{4\theta^4}\cdot n \left[ \mathbb E_\theta (X^4) - \left[ \mathbb E_\theta (X^2)\right] \right]^2 \\
+        &=\frac{1}{4\theta^4}(4n\theta^2) = \frac{n}{\theta^2} \\
+    \end{align*} 
+    $$\boxed{\therefore \mathcal{I}(\theta) = \frac{n}{\theta^2}}$$
+    And the results match.
+    }
+
+    \vspace{5mm}
+    
+    \item Does the MLE of $\theta$ attain the Cram\'{e}r–Rao lower bound? Justify your answer. \hfill [1~mark]
+    
+    \vspace{5mm}
+    
+    \textcolor{blue}{
+    By AS1, since $\widehat\theta$ is an unbiased estimator of $\theta$, the expectation of MLE is just $\theta$. Now,
+    $$\text{Var}_\theta(\widehat \theta) = \frac{1}{4n^2} \text{Var} \left( \sum_{j=1}^n X_j^2\right) = \frac{\theta^2}{n}$$
+    So Cram\'{e}r-Rao lower bound for unbiased estimator of $\theta$ is:
+    $$\frac{1}{\mathcal I_n(\theta)} = \frac{\theta^2}{n}$$
+    Therefore $\text{Var}_\theta(\widehat\theta) = \frac{1}{\mathcal I_n(\theta)}$, hence attains a Cram\'{e}r-Rao lower bound.
+    }
+
+    \vspace{5mm}
+    
+    %Can we apply the Cram\'{e}r-Rao lower bound to the MLE of $\theta$? If so, does the MLE attain the lower bound? Justify your answer. 
+
+    \item Let $\theta_0$ denote the true parameter value for $\theta$. State the limiting distribution of \[
+    \sqrt{n}(\widehat{\theta} - \theta_0).
+    \]
+    \hfill [1~mark]
+
+    
+    \textcolor{blue}{
+    Consistency of asymptotic normality of $\widehat \theta$ holds under regularity assumptions:
+    $$\sqrt n(\widehat\theta - \theta_0) \xrightarrow[]{d} \mathcal N\left(0, \frac{1}{\mathcal I_n(\theta_0)}\right)$$
+    Where $\mathcal I_n(\theta_0)$ is a single observation of expected information. Given our Cram\'{e}r-Rao lower bound, the distribution is simply:
+    $$\boxed{\sqrt n(\widehat\theta - \theta_0) \xrightarrow[]{d} \mathcal N\left(0, \theta_0^2\right)}$$
+    }
+
+    \vspace{5mm}
+\end{enumerate}
+
+In Question 3 of Assignment 1 you wrote code to find the maximum likelihood estimate of the parameters of the Lomax distribution, which has probability density function 
+\[
+    f(x;\theta)
+    =
+    \frac{\alpha}{\lambda}
+    \left(1+\frac{x}{\lambda}\right)^{-(\alpha+1)},
+    \qquad
+    x>0,\quad
+    \theta=(\alpha,\lambda)\in(0,\infty)^2.
+\]
+
+We assume our data is a realisation of a random sample from this distribution.
+
+
+\begin{enumerate}[(a)]
+\setcounter{enumii}{3}
+    \item Adapt your code to provide standard errors for the MLE of $(\alpha, \lambda)$ and apply this to the data in the file \texttt{lomax.csv}. \hfill [2~marks]
+
+    \vspace{5mm}
+
+    \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+        mle <- exp(fit$par)
+        names(mle) <- c("alpha_hat", "lambda_hat")
+        
+        vcov_log <- solve(fit$hessian)
+        
+        J <- diag(mle)
+        
+        vcov_mle <- J %*% vcov_log %*% t(J)
+        
+        se <- sqrt(diag(vcov_mle))
+        names(se) <- c("SE_alpha", "SE_lambda")
+        
+        cat("Maximum likelihood estimates:\n")
+        print(mle)
+        
+        cat("\nStandard errors:\n")
+        print(se)
+        
+        cat("\nEstimated covariance matrix:\n")
+        print(vcov_mle)
+    \end{minted}
+
+    Output:
+
+    \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{}
+        Maximum likelihood estimates:
+         alpha_hat lambda_hat 
+          4.857398  39.300797 
+        
+        Standard errors:
+         SE_alpha SE_lambda 
+        0.8758963 8.4133324 
+        
+        Estimated covariance matrix:
+                  [,1]      [,2]
+        [1,] 0.7671943  7.255005
+        [2,] 7.2550051 70.784163
+    \end{minted}
+
+    \vspace{4cm}
+
+    \item Assume $\alpha>1$. Suppose we now want the MLE of mean of the distribution
+    \[
+    \mathbb{E}_\theta (X) = \frac{\lambda}{\alpha -1}.
+    \]
+    Adapt your code to compute the MLE of the mean of the distribution and the corresponding standard error. \hfill [3~marks]
+
+    \vspace{5mm}
+
+    \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{r}
+     mu_hat <- mle["lambda_hat"] / (mle["alpha_hat"] - 1)
+
+    grad_mu <- c(
+      -mle["lambda_hat"] / (mle["alpha_hat"] - 1)^2,
+       1 / (mle["alpha_hat"] - 1)
+    )
+    
+    var_mu <- as.numeric(t(grad_mu) %*% vcov_mle %*% grad_mu)
+    se_mu  <- sqrt(var_mu)
+    
+    cat("MLE of the mean:", mu_hat, "\n")
+    cat("Standard error:", se_mu, "\n")
+    \end{minted}
+
+    Output:
+
+    \begin{minted}[frame=lines, linenos, fontsize=\footnotesize]{}
+    MLE of the mean: 10.18842 
+    Standard error: 0.4170372
+    \end{minted}
+    
+\end{enumerate}
+
+
+\newpage 
+
+
+%------------------------------------------------------------
+
+\item (10 marks) Consider the standard linear regression model
+    \[
+    \mathbf{Y} = \mathbf{X} \boldsymbol{\beta} + \boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I}),
+    \]
+    where $\mathbf{X}$ is an $n \times p$ matrix with full column rank and $n >p$. Let  $\mathbf{H} = \mathbf{X}(\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top$ denote the influence matrix.
+\begin{enumerate}
+    \item Let $ \mathbf{e} = \mathbf{Y} - \mathbf{X} \widehat{\boldsymbol{\beta}} = (\mathbf{I} -\mathbf{H}) \mathbf{Y} $ be the vector of residuals. We are interested in the following estimator of $\sigma$
+    \[
+    \widehat{\sigma}_c = c \sum_{i=1}^n |e_i|
+    \]
+    where $c$ may depend on the model matrix $\mathbf{X}$ but not the response $\mathbf{Y}$. 
+    \begin{enumerate}
+        \item Determine $c$ so that $\widehat{\sigma}_c$ is an unbiased estimator of $\sigma$. You may use the fact that $\mathbb{E}|Z| = \sqrt{2/\pi}$ where $Z \sim \mathcal{N}(0,1)$. \hfill [3~ marks]
+
+        \vspace{5mm}
+        
+        \textcolor{blue}{
+        We have $\mathbf{e} = (\mathbf{I} - \mathbf{H})\mathbf{Y}$, and since $\mathbf{Y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\epsilon}$, we have $\mathbf{e} = (\mathbf{I} - \mathbf{H})\boldsymbol{\epsilon}$. 
+        Since $\boldsymbol{\epsilon}\sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$, the residual vector has distribution: $\mathbf{e} \sim \mathcal N\left( 0, \sigma^2(\mathbf{I} - \mathbf{H})\right)$ since $\mathbf{H}$ is symmetric and idempotent (so is $\mathbf{I} - \mathbf{H}$). Hence, an $i$-th residual has marginal distribution
+        $$e_i\sim \mathcal N\left( 0, \sigma^2(1-h_{ii}) \right)$$
+        Thus,
+        $$e_i = \sigma Z \sqrt{1-h_{ii}}, \quad Z\sim\mathcal N(0, 1)$$
+        Since $\mathbb E|Z| = \sqrt{2/\pi}$, we obtain:
+        $$\mathbb E|e_i| = \sigma\sqrt{1-h_{ii}} \sqrt{\frac{2}{\pi}}$$
+        Given our estimator $\widehat\sigma_c$, by linearity of expectation:
+        $$\mathbb E(\widehat \sigma_c) = c\sum_{i=1}^n \mathbb E|e_i|$$
+        $$ = c\sigma \sqrt{\frac{2}{\pi}}\sum_{i=1}^n \sqrt{1-h_{ii}}$$
+        For $\widehat\sigma_c$ to be unbiased, we need $\mathbb E(\widehat\sigma_c)=\sigma$, hence the unbiased estimator is:
+        $$\boxed{\widehat\sigma_c = \frac{\sqrt{\pi/2}}{\sum_{i=1}^n \sqrt{1-h_{ii}}}\sum_{i=1}^n|e_i|}$$
+        }
+
+        \vspace{5mm}
+        
+        \item The residuals are generally not independent. Explain why independence is not required in determining the expectation of $\widehat{\sigma}_c$. \hfill [1~mark]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        Independence is not required since expectation is linear regardless of dependence. By linearity of expectation, our expectation of sum of residuals is simply sum of expectations, even if the residuals are correlated. Hence $\mathbb E(\widehat\sigma_c)$ requires only marginal distribution of each $e_i$. Independence would be relevant for variance since covariance terms appear.
+        }
+
+        \vspace{5mm}
+        
+    \end{enumerate}
+    
+    \item Let $\mathbf{A}\in\mathbb R^{p\times p}$ be an invertible matrix, and consider the reparametrised model with model matrix $\widetilde{\mathbf{X}} = \mathbf{X}  \mathbf{A}$. 
+    \begin{enumerate}
+        \item Express the ordinary least-squares estimator obtained using model matrix $\widetilde{\mathbf{X}}$ in terms of $\widehat{\boldsymbol{\beta}}$, the ordinary least squares estimator obtained using model matrix $\mathbf{X}$. \\ \phantom{menace} \hfill [1~mark]
+
+        \textcolor{blue}{
+        For $\widetilde{\mathbf{X}} = \mathbf{XA}$, OLS estimator is $\widehat{\widetilde{\boldsymbol{\beta}}} = (\widetilde{\mathbf{X}}^\top \widetilde{\mathbf{X}})^{-1} \widetilde{\mathbf{X}}^\top \mathbf{Y}$, substituting:
+        $$\widehat{\widetilde{\boldsymbol{\beta}}} = (\mathbf{A}^\top \mathbf{X}^\top \mathbf{X}\mathbf{A})^{-1} \mathbf{A}^\top \mathbf{X}^\top \mathbf{Y}$$
+        Since $\mathbf{A}$ is invertible, then:
+        $$(\mathbf{A}^\top \mathbf{X}^\top \mathbf{X} \mathbf{A})^{-1} = \mathbf{A}^{-1}(\mathbf{X}^\top\mathbf{X})^{-1}(\mathbf{A}^\top)^{-1}$$
+        $$\implies \widehat{\widetilde{\boldsymbol{\beta}}}= \mathbf{A}^{-1}(\mathbf{X}^\top\mathbf{X})^{-1}(\mathbf{A}^\top)^{-1}\mathbf{A}^\top \mathbf{X}^\top \mathbf{Y}$$
+        $$=\mathbf{A}^{-1}(\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{Y}$$
+        Since $\widehat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top\mathbf{Y}$, then:
+        $$\boxed{\widehat{\widetilde{\boldsymbol{\beta}}} = \mathbf{A}^{-1}\widehat{\boldsymbol{\beta}}}$$
+        }
+        
+        \item Show that the residuals obtain using $\widetilde{\mathbf{X}}$ are identical to those obtained using $\mathbf{X}$. \hfill [2~marks]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        The residuals of $\widetilde{\mathbf{X}} = \mathbf{XA}$ are $\widetilde{\mathbf{e}} = \mathbf{Y} - \widetilde{\mathbf{X}} \widehat{\widetilde{\boldsymbol{\beta}}}$. Since $\widehat{\widetilde{\boldsymbol{\beta}}} = \mathbf{A}^{-1}\widehat{\boldsymbol{\beta}}$:
+        \begin{align*}
+            \widetilde{\mathbf{e}} &= \mathbf{Y} - (\mathbf{XA})(\mathbf{A}^{-1}\widehat{\boldsymbol{\beta}}) \\
+            & = \mathbf{Y} - \mathbf{X}\widehat{\boldsymbol{\beta}} \\
+            & = \mathbf{e}
+        \end{align*}
+        Hence $$\boxed{\widetilde{\mathbf{e}} = \mathbf{e}}$$
+        So the residuals are identical under reparameterisation.
+        }
+
+        \vspace{5mm}
+        
+    \end{enumerate}
+    
+    \item Suppose that the observed response for observation $j$ is increased by an amount $\delta$, while all other observed responses remain unchanged. Thus, the new response vector is 
+    \[ 
+        \widetilde{\mathbf{Y}} = \mathbf{Y}+\delta\mathbf{u}_j, 
+    \] 
+    where $\mathbf{u}_j$ is the vector with a $1$ in position $j$ and zeros elsewhere. Let $\mathbf{e}$ and $\widetilde{\mathbf{e}}$ denote the residual vector obtained using  $\mathbf{Y}$ and $\widetilde{\mathbf{Y}}$, respectively. 
+    \begin{enumerate}[(i)] 
+        \item Determine the change in the residuals $\widetilde e_j-e_j$ and $\widetilde e_i-e_i$ for $i \neq j$.  \hfill [2~marks] 
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        Since $\mathbf{e} = (\mathbf{I} - \mathbf{H})\mathbf{Y}$, this implies $\widetilde{\mathbf{e}} = (\mathbf{I} - \mathbf{H})\widetilde{\mathbf{Y}} = (\mathbf{I}-\mathbf{H})(\mathbf{Y} + \delta \mathbf{u}_j)$, so:
+        $$\widetilde{\mathbf{e}} - \mathbf{e} = \delta(\mathbf{I} - \mathbf{H})\mathbf{u}_j$$
+        Where $\mathbf{Hu}_j$ is $j$-th column of $\mathbf{H}$, letting $h_{ij}$ be the $(i,j)$-th entry of $\mathbf{H}$:
+        $$\widetilde{e}_i - e_i = \delta (\delta_{ij} - h_{ij})$$
+        Where $\delta_{ij}$ is Kronecker delta, hence:
+        $$\boxed{\widetilde{e}_j - e_j = \delta(1-h_{jj}), \quad \widetilde{e}_i - e_i = -\delta h_{ij}, \quad i\neq j}$$
+        }
+
+        
+        \item Hence, explain why an unusual response at an observation with high leverage may not produce a large residual. \hfill [1~mark] 
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        High leverage can mask an unusual response by producing a fairly small residual, even if the response changes greatly by $\delta$, the residual size alone is not sufficient for influential observations.
+        }
+
+        \vspace{5mm}
+    \end{enumerate}
+    
+\end{enumerate}
+
+
+\newpage 
+
+
+
+%------------------------------------------------------------
+
+\item (10 marks) A researcher wishes to investigate the effects of two quantitative covariates, $x_1$ and $x_2$, on a response variable $Y$. The researcher can choose the $n$ design points, $(x_{1,1}, x_{2,1}), \ldots, (x_{1,n}, x_{2,n})$, at which the response is observed.
+
+\begin{enumerate}[(a)]
+    \item First, consider the simple linear regression model 
+    \[
+    Y_i = \beta_0 + \beta_1 x_{1,i} + \epsilon_i, \quad \epsilon_i \stackrel{iid}{\sim} \mathcal{N}(0,\sigma^2).
+    \]
+    For the following parts (i) and (ii) it may be useful to know
+    \[
+\begin{pmatrix}
+n & \displaystyle\sum_{i=1}^n z_i \\[4pt]
+\displaystyle\sum_{i=1}^n z_i & \displaystyle\sum_{i=1}^n z_i^2
+\end{pmatrix}^{-1}
+=
+\begin{pmatrix}
+\displaystyle \frac{1}{n}+\frac{\bar z^2}{S_{zz}}
+&
+\displaystyle -\frac{\bar z}{S_{zz}}
+\\[10pt]
+\displaystyle -\frac{\bar z}{S_{zz}}
+&
+\displaystyle \frac{1}{S_{zz}}
+\end{pmatrix},
+\]
+where $\bar{z} = n^{-1} \sum_{i=1}^n z_i$ and $S_{zz}=\sum_{i=1}^n(z_i-\bar z)^2$.
+    \begin{enumerate}
+        \item Derive the variance of $\widehat{\beta}_0$. Hence state a condition on the design points $x_{1,1}, \ldots, x_{1,n}$ under which this variance attains its minimum possible value.  \hfill [1~mark]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        For simple linear regression, let $\text{Var}(\widehat{\boldsymbol{\beta}}) = \sigma^2 (\mathbf{X}^\top \mathbf{X})^{-1}$:
+        $$\mathbf{X}^\top \mathbf{X} = 
+        \begin{pmatrix}
+            n & \sum_{i=1}^n x_{1,i} \\[4pt]
+            \sum_{i=1}^n x_{1,i} & \sum_{i=1}^n x_{1,i}^2
+        \end{pmatrix}$$
+        $$\implies (\mathbf{X}^\top\mathbf{X})^{-1} = \begin{pmatrix}
+ \frac{1}{n}+\frac{\bar x_1^2}{S_{x_1x_1}}
+&
+ -\frac{\bar x_1}{S_{x_1x_1}}
+\\[10pt]
+ -\frac{\bar x_1}{S_{x_1x_1}}
+&
+ \frac{1}{S_{x_1x_1}}
+\end{pmatrix}$$
+        Where $\bar x_1 = n^{-1}\sum_{i=1}^nx_{1,i}$, $S_{x_1x_1} = \sum_{i=1}^n (x_{1,i}-\bar x_1)^2$, hence, the variance of $\beta_0$ is the first entry:
+        $$\boxed{\text{Var}(\widehat{\beta}_0) = \sigma^2 \left( \frac{1}{n} + \frac{\bar x_1^2}{S_{x_1x_1}}\right)}$$
+        Since $\frac{\bar x_1^2}{S_{x_1x_1}}\ge 0$, the smallest possible variance is $\sigma^2 / n$ which occurs when $\bar x_1 = 0$.
+        }
+
+        \vspace{5mm}
+        
+        \item Suppose that for all $i$, $-1 \leq x_{1,i} \leq 1$ and that $n$ is even. How should the $x_{1,i}$ be chosen to minimise the variance of $\widehat{\beta}_1$? Justify your answer. \hfill [2~marks]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        For simple linear regression;
+        $$\text{Var}(\widehat\beta_1) = \frac{\sigma^2}{S_{x_1x_1}}$$
+        To minimise $\text{Var}(\widehat\beta_1)$, maximise $S_{x_1x_1}$. Given the constraint $x_{1,i}\in[-1,1]$:
+        $$x_{1,i}^2 \le 1 \implies \sum_{i=1}^n x_{1,i}^2 \le n$$
+        Since $-n\bar x_1^2 \le 0$, then $S_{x_1x_1} \le n$. For equality we require both $\forall i, x_{1,i}^2 = 1$, and $\bar x_1=0$, thus every design point should be at either of the end points. Since $n$ is even, choose $n/2$ observations at $x_1 =\pm 1$, then $\bar x_1 = 0$, $S_{x_1x_1} = n$, hence the minimum variance is:
+        $$\boxed{\text{Var}(\widehat\beta_1)_{\text{min}} = \frac{\sigma^2}{n}}$$
+        }
+
+        \vspace{5mm}
+        
+    \end{enumerate}
+    \item  Now consider the multiple linear regression model 
+    \begin{equation}
+    Y_i = \beta_0 + \beta_1 x_{1,i}  + \beta_2 x_{2,i} + \epsilon_i, \quad \epsilon_i \stackrel{iid}{\sim} \mathcal{N}(0,\sigma^2). \label{full_model}
+    \end{equation}
+    Assume that each design point is of the form $(x_{1,i},0)$ or $(0, x_{2,i})$, and $\sum_{i=1}^n x_{1,i} = \sum_{i=1}^n x_{2,i} = 0$. For the model matrix to be of full column rank we also need $\sum_{i=1}^n x_{1,i}^2>0$ and $\sum_{i=1}^n x_{2,i}^2>0$.
+    \begin{enumerate}
+    \setcounter{enumii}{2}
+        \item Let $\mathbf{X}$ be the model matrix for this model. Determine $\mathbf{X}^\top \mathbf{X}$ and hence show this matrix is diagonal. \hfill [1~mark]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        For the model $Y_i = \beta_0 + \beta_1 x_{1,i}+\beta_2x_{2,i} + \epsilon_i$, the model matrix is:
+        \[
+        \mathbf X=
+        \begin{pmatrix}
+        1 & x_{1,1} & x_{2,1}\\
+        1 & x_{1,2} & x_{2,2}\\
+        \vdots & \vdots & \vdots\\
+        1 & x_{1,n} & x_{2,n}
+        \end{pmatrix}
+        \]
+        Hence:
+        \[
+        \mathbf X^\top \mathbf X
+        =
+        \begin{pmatrix}
+        n
+        &
+        \sum_{i=1}^n x_{1,i}
+        &
+        \sum_{i=1}^n x_{2,i}
+        \\[6pt]
+        \sum_{i=1}^n x_{1,i}
+        &
+        \sum_{i=1}^n x_{1,i}^2
+        &
+        \sum_{i=1}^n x_{1,i}x_{2,i}
+        \\[6pt]
+        \sum_{i=1}^n x_{2,i}
+        &
+        \sum_{i=1}^n x_{1,i}x_{2,i}
+        &
+        \sum_{i=1}^n x_{2,i}^2
+        \end{pmatrix}
+        \]
+        Given that $\sum_{i=1}^n x_{1,i} = \sum_{i=1}^nx_{2,i}=0$, and every design point is either $(x_{1,i},0)$ or $(0,x_{2,i})$, then for all $i$, $x_{1,i}x_{2,i}=0$, thus:
+        \[
+        \boxed{\mathbf X^\top\mathbf X
+        =
+        \begin{pmatrix}
+        n & 0 & 0\\
+        0 & \sum_{i=1}^n x_{1,i}^2 & 0\\
+        0 & 0 & \sum_{i=1}^n x_{2,i}^2
+        \end{pmatrix}}
+        \]
+        So $\mathbf{X}^\top \mathbf{X}$ is diagonal.
+        }
+
+        \vspace{5mm}
+        
+        \item Suppose the researcher omits $x_2$ and fits the reduced model
+        \begin{equation}
+            Y_i = \alpha_0 + \alpha_1 x_{1,i} + \epsilon_i, \quad \epsilon_i \stackrel{iid}{\sim} \mathcal{N}(0,\sigma^2).  \label{simple_model}
+        \end{equation}
+        It is not hard to show that $\widehat{\alpha}_0 = \widehat{\beta}_0$ and $\widehat{\alpha}_1 = \widehat{\beta}_1$, where $\widehat{\beta}_0$ and $\widehat{\beta}_1$ are obtained by fitting the full model (\ref{full_model}) . If $\beta_2 \neq 0$, explain how omitting $x_2$ from the model fit affects the usual estimator of the error variance in the reduced model (\ref{simple_model}). In particular, determine whether this estimator is unbiased, upward biased, or downward biased. \hfill [3~marks]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        Since $x_2$ is omitted, its effect is no longer explained by the fitted model, instead the variation due to $\beta_2x_2$ is absorbed in residuals. Since $\beta_2\neq 0$, this creates additional variation to residual SSEs. The usual reduced model estimator of $\sigma^2$ treats both true random error and omitted $x_2$ as noise. Hence the usual estimator of $\sigma^2$ is upward biased.
+        }
+
+        \vspace{5mm}
+
+        \item Derive an expression for the leverage of each observation. You will need separate expressions for observations with design points of the form $(x_{1,i},0)$ and those of the form $(0,x_{2,i})$. \hfill [2~marks]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        Given $\mathbf{X}^\top \mathbf{X}$ from b.i.), then:
+        $$(\mathbf{X}^\top \mathbf{X})^{-1} =
+        \begin{pmatrix}
+        \frac{1}{n} & 0 & 0\\
+        0 & \frac{1}{\sum_{i=1}^n x_{1,i}^2} & 0\\
+        0 & 0 & \frac{1}{\sum_{i=1}^n x_{2,i}^2}
+        \end{pmatrix}$$
+        If an observation $i$ has design point $(x_{1,i},0)$, then the row of $\mathbf{X}$ is $\mathbf{x}_i^\top = (1,x_{1,i},0)$, therefore for $(x_{1,i},0), (0,x_{2,i})$:
+        $$\boxed{h_{ii} = \frac{1}{n} + \frac{x_{1,i}^2}{\sum_{j=1}^n x_{1,j}^2}, \quad h_{ii} = \frac{1}{n} + \frac{x_{2,i}^2}{\sum_{j=1}^n x_{2,j}^2}}$$
+        }
+
+        \vspace{5mm}
+
+        \item The researcher suspects that the covariates may interact and attempts to fit
+        \[
+            Y_i = \beta_0 + \beta_1 x_{1,i}  + \beta_2 x_{2,i} + \beta_3 x_{1,i} x_{2,i}+ \epsilon_i, \quad \epsilon_i \stackrel{iid}{\sim} \mathcal{N}(0,\sigma^2). 
+        \]
+        Explain why $\beta_3$ cannot be estimated with this data. \hfill [1~mark]
+
+        \vspace{5mm}
+
+        \textcolor{blue}{
+        For every design point, the researcher has chosen observations in form $(x_{1,i},0), (0, x_{2,i})$, hence for every observation $x_{1,i}x_{2,i}=0$, so $\beta_3$ cannot be estimated because $x_{1,i}x_{2,i}=0$ for all $i$.
+        }
+
+        \vspace{5mm}
+        
+    \end{enumerate}
+\end{enumerate}  
+
+
+
+\bigskip
+\newpage
+
+%------------------------------------------------------------
+\item (10 marks) A distributor of temperature-controlled medical supplies wants to predict the time required to complete each delivery route. Accurate predictions are needed for staff scheduling, vehicle allocation, and maintaining delivery windows. For 60 weekday routes, the following were recorded:
+\begin{itemize}
+    \item \texttt{distance}: total route distance in kilometres
+    \item \texttt{delivery\_stops}: number of delivery stops
+    \item \texttt{packages}: number of temperature-controlled packages
+    \item \texttt{traffic}: index, with 0 representing free-flowing traffic
+    \item \texttt{completion\_time}: minutes from depot departure to return
+\end{itemize}
+The data is stored in the file \texttt{Delivery.csv}. 
+
+\begin{enumerate}[(a)]
+    \item Fit a multiple linear regression model to the \texttt{Delivery.csv} data with \texttt{completion\_time} as the response and the other variables as covariates. Write down the fitted regression model, including the parameter estimates. \hfill [2~marks]
+
+    \vspace{5mm}
+    
+    \textcolor{blue}{Let the multiple regression model be given by:}
+    $$\verb|completion_time$| = \beta_0 + \beta_1 \verb|distance|+\beta_2\verb|delivery_stops| + \beta_3\verb|packages| + \beta_4\verb|traffic| + \epsilon_i$$
+
+    \textcolor{blue}{With estimated coefficients $\widehat\beta_0 = 7.6447$, $\widehat\beta_1 = 1.4979$, $\widehat\beta_2 = 5.2850$, $\widehat\beta_3 = 0.1655$, $\widehat\beta_4 = 1.3311$, so:}
+
+    $$\verb|completion_time$| = 7.6447 + 1.4979 \verb|distance|+5.2850\verb|delivery_stops| + 0.1655\verb|packages| + 1.3311\verb|traffic|$$
+    
+    \vspace{5mm}
+        
+    \item Compute the variance inflation factors for the fitted model. Identify any evidence of collinearity and explain which relationships among the predictors appear to be producing it.  \hfill [2~marks]
+
+    \vspace{5mm}
+
+    \textcolor{blue}{
+    For the fitted model, the VIFs are approximately:}
+    
+    \vspace{5pt}
+
+    \textcolor{blue}{
+    \begin{table}[H]
+    \centering
+    \begin{tabular}{lc}
+        \hline
+        Predictor & VIF \\
+        \hline
+        \texttt{distance}        & 1.234 \\
+        \texttt{delivery\_stops} & 8.315 \\
+        \texttt{packages}        & 8.320 \\
+        \texttt{traffic}         & 1.035 \\
+        \hline
+    \end{tabular}
+\end{table}}
+
+    \vspace{5pt}
+    
+    \textcolor{blue}{There is therefore clear evidence of collinearity involving} \verb|delivery_stops| \textcolor{blue}{and} \verb|packages|, \textcolor{blue}{with VIFs above 5 and close to 10. This appears to be due to strong positive correlation between the variables ($r\approx 0.94$).}
+
+    \vspace{5mm}
+    
+    \item Use studentised residuals to identify any observations that you consider to be outliers. State and justify the criterion you use to identify outliers. \hfill [2~marks]
+
+    \textcolor{blue}{Using fitted regression model, computing the externally studentised residuals identifies observations 24 and 33 with residuals 3.425 and 4.672 respectively by $|r_i|>2$. Hence, since these exceed this threshold they can be considered outliers.}
+    
+    \item Identify the route with the largest Cook's distance. Refit the model after removing this observation and compare the estimated coefficients with those from the original model. Which estimated coefficient changes most relative to its original standard error?
+    Are the substantive conclusions from the model affected? \hfill [3~marks]
+
+    \textcolor{blue}{the route with the largest Cook's distance is observation 24 with $D_{24} \approx 0.629$. To refit the model without observation 24 results in the following}:
+
+    \textcolor{blue}{\begin{table}[H]
+    \centering
+    \begin{tabular}{lrr}
+        \hline
+        Coefficient & Original Model & Without Observation 24 \\
+        \hline
+        Intercept                 & 7.645 & 18.422 \\
+        \texttt{distance}         & 1.498 & 1.339 \\
+        \texttt{delivery\_stops}  & 5.285 & 5.436 \\
+        \texttt{packages}         & 0.166 & 0.018 \\
+        \texttt{traffic}          & 1.331 & 1.216 \\
+        \hline
+    \end{tabular}
+\end{table}}
+
+    \vspace{5pt}
+    
+    \textcolor{blue}{The coefficient that changed the most relative to its original standard error was} \verb|distance| \textcolor{blue}{, by about 1.34 standard errors. However, the main conclusions are unchanged, since they all remain positively associated with completion time.} 
+
+    
+    
+    \item Route 51 has a large leverage. Why isn't the  Cook's distance for this observation also large. \hfill [1~mark]
+
+    \textcolor{blue}{Route 51 has high leverage because it is an unusual combination of predictor values. However, it is well fitted by the regression model, so it has small residual. Cook's distance is large only when an observation combines high leverage and residuals.}
+\end{enumerate}
+
+
+\newpage
+\bigskip
+
+%------------------------------------------------------------
+
+{\bf Only for STAT2904}
+
+\item  (10 marks) The total signal accumulated by a detector has both expected signal and signal variance proportional to the exposure time. In suitable units, an exposure time $\theta >0$ produces a measurement distributed as $\mathcal{N}(\theta,\theta)$.
+Suppose that $X_1,\ldots,X_n$ is a random sample from this distribution.
+
+\begin{enumerate}[(a)] 
+    \item Show that $\bar{X}$ is an unbiased estimator of $\theta$, and determine its variance. \hfill [1~mark] 
+
+    \vspace{5mm}
+
+        \textcolor{blue}{
+        Since $X_1,\dots,X_n \stackrel{iid} \sim \mathcal N(0,\theta)$, each observation satisfies $\mathbb E(X_i)=\theta$, $\text{Var}(X_i) = \theta$.
+        For sample mean, $\bar X = n^{-1} \sum_{i=1}^n X_i$, so expectation is:
+        $$\mathbb E(\bar X) = \frac{1}{n}\sum_{i=1}^n \mathbb E(X_i) = \frac{1}{n}(n\theta) = \theta$$
+        Hence $\bar X$ is an unbiased estimator of $\theta$. Since $X_i$s are independent:
+        $$\text{Var}(\bar X) = \text{Var}\left( \frac{1}{n} \sum_{i=1}^n X_i \right) = \frac{1}{n^2} \sum_{i=1}^n \text{Var}(X_i) = \frac{\theta}{n}$$
+        Hence,
+        $$\boxed{\bar X \sim \mathcal N \left(\theta, \frac{\theta}{n}\right)}$$
+        }
+
+    \vspace{5mm}
+        
+    \item Calculate the Fisher information about $\theta$ in the sample, and hence obtain the Cram\'{e}r-Rao lower bound for the variance of an unbiased estimator of $\theta$. Does $\bar{X}$ attain this lower bound? Justify your answer. \hfill [3~marks] 
+
+    \vspace{5mm}
+
+        \textcolor{blue}{
+        For one observation, $X\sim \mathcal N(\theta, \theta)$ with pdf 
+        $$f(x;\theta) = (2\pi\theta)^{-1/2} \exp\left( - \frac{(x-\theta)^2}{2\theta} \right)$$
+        Hence log-likelihood:
+        $$\ell(\theta;x) = \frac{-1}{2}\log(2\pi\theta) - \frac{(x-\theta)^2}{2\theta}$$
+        $$\implies \mathcal U(\theta;x) = \frac{\partial \ell}{\partial \theta} = -\frac{1}{2\theta} + \frac{x^2}{2\theta^2} - \frac{1}{2}$$
+        $$\implies \mathcal U'(x;\theta) = \frac{1}{2\theta^2} - \frac{x^2}{\theta^3}$$
+        Hence fisher information for one observation is:
+        $$\mathcal I_1(\theta) =-\mathbb E_\theta [\mathcal U'(x;\theta)]$$
+        $$\mathcal I_1(\theta) = -\frac{1}{2\theta} + \frac{\theta+\theta^2}{\theta^3}$$
+        $$=\frac{2\theta+1}{2\theta^2}$$
+        Hence the Cram\'{e}r-Rao lower bound for any unbiased $\hat\theta$:
+        $$\text{Var}(\widehat\theta) \ge \frac{1}{\mathcal I_n(\theta)} = \boxed{\frac{2\theta^2}{n(2\theta+1)}}$$
+        From (a), $\text{Var}(\bar X) = \theta/n$, so: 
+        $$\text{Var}(\bar X) - \text{Var}(\hat\theta) = \frac{\theta}{n} - \frac{2\theta^2}{n(2\theta+1)} = \frac{\theta}{n(2\theta+1)} > 0$$
+        Hence $\text{Var}(\bar X) > 1/\mathcal I_n(\theta)$, thus $\bar X$ does not attain the CRLB and is not an efficient estimator of $\theta$.
+        }
+
+    \vspace{5mm}
+
+        
+    \item Express the observations as an intercept-only linear regression model. Use the Gauss-Markov theorem to state an optimality property of $\bar{X}$. \hfill [2~marks] 
+
+    \vspace{5mm}
+
+        \textcolor{blue}{
+        As an intercept-only linear model, let $X_i = \theta + \epsilon_i, \quad i\in[1,\dots,n]$, where $\mathbb E(\epsilon_i) = 0$, $\text{Var}(\epsilon_i) = \theta$, $\text{Cov}(\epsilon_i, \epsilon_j) = 0, \quad (i\neq j)$.
+        In matrix form: $\mathbf{X} = \mathbf{1}_n\theta+\boldsymbol{\epsilon}$ with $\mathbb E[\boldsymbol{\epsilon}]=\mathbf{0}$, $\text{Var}(\boldsymbol{\epsilon}) = \theta I_n$. The OLS estimator of intercept is:
+        $$\widehat\theta_{\text{OLS}} = (\mathbf{1}_n^\top \mathbf{1}_n)^{-1} \mathbf{1}_n^\top \mathbf{X} = \frac{1}{n}\sum_{i=1}^n X_i = \bar X$$
+        Since the errors have mean zero, common variance and are uncorrelated, the conditions for Gauss-Markov theorem hold for each fixed $\theta$, hence $\bar X$ is the best linear unbiased estimator of $\theta$.
+        }
+
+    \vspace{5mm}
+    
+    \item The Cram\'{e}r-Rao calculation shows that $\bar{X}$ does not attain the lower bound, whereas the Gauss-Markov theorem shows that $\bar{X}$ is optimal within a particular class of estimators. Explain why these conclusions do not contradict one another. Your answer should identify the class of estimators considered by each theorem. \hfill [2~marks] 
+
+    \vspace{5mm}
+
+        \textcolor{blue}{
+        Gauss-Markov theorem states that $\bar X$ is the best linear unbiased estimator of $\theta$. Hence estimators in the form $\hat\theta = \sum_{i=1}^n a_iX_i$ that are unbiased for $\theta$ have higher variance than $\bar X$. By constract, CRLB applies to a larger class of all unbiased estimators of $\theta$ satisfying regularity conditions, hence only linear estimators are considered for Gauss-Markov, and CRLB considers all unbiased estimators under regularity conditions.
+        }
+
+    \vspace{5mm}
+
+        
+    \item Show that the maximum likelihood estimator of $\theta$ is 
+    \[ 
+        \widehat{\theta}_{\mathrm{MLE}} = \frac{-1+\sqrt{1+4\overline{X^2}}}{2}, \qquad \text{where} \qquad \overline{X^2} = \frac{1}{n}\sum_{i=1}^n X_i^2. 
+    \] 
+    Explain why this estimator is not a linear function of the observations, and hence why the Gauss-Markov theorem does not compare it with $\bar{X}$. \hfill [2~marks] 
+
+    \vspace{5mm}
+
+        \textcolor{blue}{
+        For $X_1,\dots,X_n$ with $X_i\sim \mathcal N(\theta, \theta)$, likelihood is:
+        $$\mathcal L(\theta) = \prod_{i=1}^n (2\pi\theta)^{-1/2} \exp \left( - \frac{(X_i-\theta)^2}{2\theta}\right)$$
+        $$ \ell(\theta) = -\frac{n}{2} \log(2\pi\theta) - \frac{1}{2\theta} \sum_{i=1}^n (X_i-\theta)^2$$
+        $$\implies \ell(\theta) = -\frac{n}{2}\log(\theta) - \frac{1}{2\theta} \sum_{i=1}^n X_i^2 - \frac{n\theta}{2} + C$$
+        $$\mathcal U(\theta) = \frac{\partial \ell}{\partial \theta} = -\frac{n}{2\theta} + \frac{1}{2\theta^2}\sum_{i=1}^n X_i^2 - \frac{n}{2}$$
+        $$-\theta + \overline{X^2} - \theta^2 = 0$$
+        $$\theta^2 + \theta - \overline{X^2} = 0$$
+        Solving the quadratic:
+        $$\theta = \frac{-1 \pm \sqrt{1+ 4\overline{X^2}}}{2}$$
+        Since $\theta>0$, only accept the positive root:
+        $$\boxed{\hat{\theta}_{\text{MLE}} = \frac{-1+\sqrt{1+4\overline{X^2}}}{2}}$$
+        This estimator is not linear in observations since it depends on squared observations $X_i^2$, where MLE cannot be written in this form. Hence, Gauss-Markov theorem does not compare $\hat\theta_{\text{MLE}}$ with $\bar X$ since Gauss-Markov only establishes that $\bar X$ is useful among linear unbiased estimators.
+        }
+
+    \vspace{5mm}
+    
+\end{enumerate}
+
+
+
+\end{enumerate}
+
+\end{document}
+
+

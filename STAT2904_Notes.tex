@@ -1,0 +1,782 @@
+\documentclass{article}
+
+% --- Core Packages for Standard Compilation (pdfLaTeX) ---
+\usepackage[utf8]{inputenc} % Standard input encoding
+\usepackage[T1]{fontenc}    % Standard font encoding
+\usepackage{amsmath}        % For advanced math environments (e.g., cases)
+\usepackage{amssymb}        % For math symbols (e.g., setminus)
+\usepackage{amsthm}         % For theorem and proof environments
+\usepackage{geometry}       % Use this instead of inputting external template
+\geometry{a4paper, margin=1in} % Set page size and margins
+\usepackage{fancyhdr}       % For custom headers and footers
+\pagestyle{fancy}           % Apply fancy style to pages
+
+% --- Additional Packages & Macros ---
+\usepackage{float}          % For the [H] placement specifier on figures
+\usepackage{tikz}           % For drawing diagrams
+\usetikzlibrary{automata, positioning, arrows.meta} % TikZ libraries
+
+% Define environments like theorem, definition, note
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{note}[theorem]{Note}
+\DeclareMathOperator{\blank}{\text{\textvisiblespace}}
+
+% Removed \setmathfont to avoid XeLaTeX/LuaLaTeX requirement
+% The \setminus symbol is provided by \usepackage{amssymb}
+
+\tikzset{
+    node distance=2.0cm, % Minimum distance between two nodes. Change if necessary.
+    every state/.style={ % Sets the properties for each state
+        semithick,
+        fill=gray!10
+    },
+    initial text={}, % No label on start arrow
+    double distance=2pt, % Adjust appearance of accept states
+    every edge/.style={ % Sets the properties for each transition
+        draw,
+        ->,
+        >=stealth, % Use a standard arrow head type that works with pdflatex
+        auto,
+        semithick
+    }
+}
+
+% --- Header and footer setup ---
+% ! Unit name
+\newcommand{\unitName}{Advanced Statistical Modelling \& Analysis}
+% ! Unit code
+\newcommand{\unitCode}{STAT2904}
+% ! Unit semester 
+\newcommand{\unitTime}{Semester 2, 2026}
+% ! Unit coordinator name
+\newcommand{\unitCoordinator}{Lecture Notes}
+% ! Document authors
+\newcommand{\documentAuthors}{Maxwell Hanks}
+
+\fancyhead[L]{\unitName}
+\fancyhead[R]{\leftmark}
+\fancyfoot[C]{\thepage}
+\fancyfoot[L,R]{} % Clear L and R fancyfoot sections
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={STAT2904 Statistical Modelling - Lecture Notes},pdfauthor={Maxwell Hanks}}
+\usepackage{mathtools}
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\headheight}{15pt}
+\renewcommand{\sectionmark}[1]{\markboth{Lecture \thesection}{}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\dd}{\,\mathrm d}
+\usepackage{booktabs}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\iid}{\overset{\mathrm{iid}}{\sim}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Normal}{\mathcal N}
+\newcommand{\MSE}{\operatorname{MSE}}
+\newcommand{\RSS}{\operatorname{RSS}}
+\newcommand{\se}{\operatorname{se}}
+\newcommand{\source}[1]{\par\noindent\textit{Lecture coverage: #1.}\par\smallskip}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+    \vspace*{\fill}
+    \begin{center}
+        \Large{\unitCode} \\[0.05in]
+        \LARGE{\textbf{\unitName}} \\[0.1in]
+        \normalsize{\unitTime} \\[0.2in]
+        \normalsize\textit{\unitCoordinator} \\[0.2in]
+        \documentAuthors
+    \end{center}
+    \vspace*{\fill}
+    \thispagestyle{empty}
+\end{titlepage}
+\newpage
+
+\begingroup\small\tableofcontents\endgroup
+\newpage
+
+% Editorial notes: minor mathematical slips were corrected in the transcription.
+% Examples: Fisher exact tables are weighted by their conditional probabilities;
+% logistic delta-method variance uses the squared derivative; S^2 is unbiased, not the normal MLE.
+% Explicit source gaps are retained in Lectures 23--25; no R-demo outputs invented.
+% Each numbered section corresponds to one labelled lecture session.
+% Odd sessions: week lecture 1/2; even sessions: week lecture 3.
+% Quantile notation: q_u is the lower-tail u-quantile.
+\section{Sampling distributions and point estimation}
+\source{Week 1, lectures 1--2; main notebook pp. 2--6}
+\subsection{Sampling distributions}
+\begin{definition}[Random sample and statistic]
+If $X_1,\ldots,X_n$ are independent and have the same marginal CDF $F$ (or density/mass function $f$), write $X_1,\ldots,X_n\iid F$. A statistic is a function $T:\R^n\to\R^d$ of the random sample; its probability distribution is its \emph{sampling distribution}.
+\end{definition}
+For example, if $X_i\iid\operatorname{Bernoulli}(p)$ then $\sum_i X_i\sim\operatorname{Bin}(n,p)$. If $X_i\iid\Normal(\mu,\sigma^2)$, then
+\[\bar X=\frac1n\sum_{i=1}^n X_i,\quad \E\bar X=\mu,\quad \Var(\bar X)=\frac{\sigma^2}{n},\qquad \bar X\sim\Normal(\mu,\sigma^2/n).\]
+The last result follows because a linear combination of independent normal random variables is normal.
+\begin{definition}[Multivariate normal distribution]
+An $m$-dimensional random vector $W$ is multivariate normal if $t^TW$ is univariate normal for every $t\in\R^m$ (allowing degenerate normals). Its parameters are $\mu_i=\E W_i$ and $\Sigma_{ij}=\Cov(W_i,W_j)$. Linear transformations of multivariate normal vectors are multivariate normal. If $W=(U^T,V^T)^T$ is multivariate normal and every component of $U$ is uncorrelated with every component of $V$, then $U$ and $V$ are independent.
+\end{definition}
+\begin{theorem}[Normal sample mean and variance]
+For $X_i\iid\Normal(\mu,\sigma^2)$, $n\ge2$, define
+\[ S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\bar X)^2.\]
+Then $\bar X$ and $S^2$ are independent and $(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$.
+\end{theorem}
+\begin{proof}
+The vector $(\bar X,X_1-\bar X,\ldots,X_n-\bar X)^T$ is a linear transformation of $X\sim\Normal(\mu\mathbf 1,\sigma^2 I)$. Since $\Cov(X_i,X_j)=\sigma^2\ind_{\{i=j\}}$,
+\begin{align*}
+\Cov(X_i-\bar X,\bar X)&=\Cov(X_i,\bar X)-\Var(\bar X)\\
+&=\frac1n\sum_j\Cov(X_i,X_j)-\frac{\sigma^2}{n}=0.
+\end{align*}
+Thus $\bar X$ is independent of the residual vector and hence of its function $S^2$. Recall that if $Z_i\iid\Normal(0,1)$, then $Q=\sum_{i=1}^k Z_i^2\sim\chi_k^2$, with $\E Q=k$, $\Var Q=2k$, and $M_Q(t)=(1-2t)^{-k/2}$ for $t<1/2$. The identity
+\[\frac{\sum_i(X_i-\mu)^2}{\sigma^2}=\frac{(n-1)S^2}{\sigma^2}+\frac{n(\bar X-\mu)^2}{\sigma^2}\]
+follows by expanding $X_i-\mu=(X_i-\bar X)+(\bar X-\mu)$; the cross term vanishes. The left side is $\chi_n^2$ and the second term on the right is $\chi_1^2$, independent of the first. Multiplying MGFs of independent variables gives
+\[(1-2t)^{-n/2}=M_{(n-1)S^2/\sigma^2}(t)(1-2t)^{-1/2}.\]
+Uniqueness of MGFs proves the result.
+\end{proof}
+\subsection{Statistical models and method of moments}
+\begin{definition}[Point estimator and parametric model]
+A point estimator of a feature $\psi(F)$ is a function $T(X_1,\ldots,X_n)$ of the sample; $T(x_1,\ldots,x_n)$ is the realised estimate. A statistical model is a collection of distributions. A parametric model has the form $\mathcal F=\{f(\cdot;\theta):\theta\in\Theta\subseteq\R^d\}$. Here $\theta$ is the parameter and $\Theta$ the parameter space. Identifiability means that distinct parameter values correspond to distinct distributions.
+\end{definition}
+\begin{example}Bernoulli: $f(x;p)=p^x(1-p)^{1-x}$, $x\in\{0,1\}$, $p\in[0,1]$. Normal: $f(x;\mu,\sigma^2)=(2\pi\sigma^2)^{-1/2}e^{-(x-\mu)^2/(2\sigma^2)}$, with $(\mu,\sigma^2)\in\R\times(0,\infty)$.
+\end{example}
+\begin{definition}[Method of moments (MoM)]
+For a $d$-parameter model, equate the first $d$ empirical moments to the corresponding population moments:
+\[m_k=\frac1n\sum_{i=1}^n X_i^k=\alpha_k(\theta),\qquad \alpha_k(\theta)=\E_\theta X^k,\quad k=1,\ldots,d.\]
+Solve these equations for $\theta$.
+\end{definition}
+\begin{example}[Bernoulli, normal and geometric]
+For Bernoulli, $\alpha_1=p$, giving $\hat p=\bar X$. For normal data, $\alpha_1=\mu$, $\alpha_2=\sigma^2+\mu^2$, hence $\hat\mu=\bar X$ and $\hat\sigma^2=m_2-\bar X^2=n^{-1}\sum_i(X_i-\bar X)^2$. For the geometric distribution $f(x;p)=p(1-p)^{x-1}$ on $x=1,2,\ldots$, $\E X=1/p$ and $\hat p=1/\bar X$.
+\end{example}
+\begin{example}[Zero-inflated Poisson]
+Let $\theta=(\pi,\lambda)\in[0,1]\times(0,\infty)$ with
+\[ f(x;\theta)=\begin{cases}\pi+(1-\pi)e^{-\lambda},&x=0,\\(1-\pi)e^{-\lambda}\lambda^x/x!,&x=1,2,\ldots.\end{cases}\]
+As $\E X=(1-\pi)\lambda$ and $\E X^2=(1-\pi)(\lambda+\lambda^2)$,
+\[\hat\lambda=\frac{m_2}{m_1}-1,\qquad \hat\pi=1-\frac{m_1}{\hat\lambda}=1-\frac{m_1^2}{m_2-m_1}.\]
+Do these always lie in the parameter space? For $m_1>0$, positive $\hat\lambda$ requires $m_2>m_1$; equality is possible when all observations are zero or one. With $m_2>m_1$, a strictly positive $\hat\pi$ requires $m_2-m_1^2>m_1$ (empirical overdispersion). If all observations are zero the displayed ratios are undefined. At $\pi=1$ the model is not identifiable in $\lambda$.
+\end{example}
+\section{Evaluating estimators}
+\source{Week 1, lecture 3; main notebook pp. 7--9}
+\begin{definition}[Bias and mean squared error]
+For a statistic $T$ estimating $\psi(\theta)$,
+\[\operatorname{bias}_\theta(T)=\E_\theta T-\psi(\theta),\qquad \MSE_\theta(T)=\E_\theta[(T-\psi(\theta))^2].\]
+An estimator is unbiased if its bias is zero for every $\theta\in\Theta$.
+\end{definition}
+\begin{theorem}[Bias--variance decomposition]
+\[\MSE_\theta(T)=\Var_\theta(T)+\operatorname{bias}_\theta(T)^2.\]
+\end{theorem}
+\begin{proof}Write $T-\psi=(T-\E T)+(\E T-\psi)$, square and take expectations. The cross term is zero.\end{proof}
+\begin{example}[Estimating variance]
+For normal data, $\E S^2=\sigma^2$ from the chi-square result. In contrast $\hat\sigma^2=(n-1)S^2/n$ has bias $-\sigma^2/n$. The unbiasedness of $S^2$ also holds without normality for iid data with finite variance. Under normality,
+\[\Var(S^2)=\frac{2\sigma^4}{n-1},\quad \Var(\hat\sigma^2)=\frac{2(n-1)\sigma^4}{n^2},\quad \MSE(\hat\sigma^2)=\frac{(2n-1)\sigma^4}{n^2}<\MSE(S^2).\]
+Also $X_1$ and $\bar X$ are both unbiased for $\mu$, but the latter has MSE $\sigma^2/n$ rather than $\sigma^2$.
+\end{example}
+\begin{definition}[Weak consistency]
+$T_n$ is consistent for $\psi(\theta)$ if for every $\varepsilon>0$ and every $\theta\in\Theta$,
+\[\lim_{n\to\infty}\Pr_\theta(|T_n-\psi(\theta)|>\varepsilon)=0,\qquad T_n\overset{P}{\longrightarrow}\psi(\theta).\]
+\end{definition}
+The weak law of large numbers gives $\bar X\overset P\to\mu$ for iid variables with finite mean. Markov's inequality, $\Pr(W>c)\le\E W/c$ for $W\ge0$, $c>0$, yields
+\[\Pr_\theta(|T_n-\psi(\theta)|>\varepsilon)\le\frac{\MSE_\theta(T_n)}{\varepsilon^2}.\]
+Thus vanishing MSE implies consistency. For Bernoulli data, $\MSE(\hat p)=p(1-p)/n\to0$. By the continuous mapping theorem, if $T_n\to T$ in probability and $h$ is continuous at the limit, then $h(T_n)\to h(T)$ in probability. In particular the estimated odds $\hat p/(1-\hat p)$ are consistent for $p/(1-p)$ when $p<1$ (with an arbitrary convention if $\hat p=1$).
+\section{Maximum likelihood estimation}
+\source{Week 2, lectures 1--2; main notebook pp. 10--15}
+\begin{definition}[Likelihood and MLE]
+For observed $X=x$, the likelihood is $L(\theta;x)=f(x;\theta)$, viewed as a function of $\theta$, not of $x$. For iid data, $L(\theta;x)=\prod_i f(x_i;\theta)$. A maximum likelihood estimator $\hat\theta(X)$ satisfies
+\[ L(\hat\theta(x);x)=\max_{\theta\in\Theta} L(\theta;x).\]
+The log-likelihood $\ell(\theta)=\log L(\theta;x)$ has the same maximisers whenever the likelihood is positive.
+\end{definition}
+For discrete $X$, $L(\theta;x)=\Pr_\theta(X=x)$; a larger likelihood indicates a parameter value under which the observed data are more plausible. An MLE need not exist or be unique. An interior differentiable maximum satisfies $\ell'=0$ (or $\nabla\ell=0$); check the second derivative/Hessian, signs of derivatives, global behaviour and boundaries. A continuous function on a compact domain attains a maximum.
+\subsection{Worked likelihood examples}
+Let $s=\sum_i x_i$.
+\begin{example}[Bernoulli and exponential]
+\[L(p)=p^s(1-p)^{n-s},\qquad L(\lambda)=\lambda^ne^{-\lambda s}\quad(X_i\iid\operatorname{Exp}(\lambda)).\]
+For the exponential rate, $\ell=n\log\lambda-\lambda s$, $\ell'=n/\lambda-s$ and $\ell''=-n/\lambda^2<0$. Therefore $\hat\lambda=n/s=1/\bar X$ when $s>0$.
+\end{example}
+\begin{example}[Poisson and nonexistence]
+For $\lambda>0$, $L(\lambda)=e^{-n\lambda}\lambda^s/\prod_i x_i!$ and $\ell=-n\lambda+s\log\lambda-\sum_i\log(x_i!)$. If $s>0$, $\hat\lambda=s/n$. If $s=0$, $\ell=-n\lambda$ is decreasing and the supremum is approached as $\lambda\downarrow0$; no MLE exists in $(0,\infty)$.
+\end{example}
+\begin{example}[Laplace location]
+For $f(x;\theta)=\tfrac12e^{-|x-\theta|}$, $\ell=-n\log2-\sum_i|x_i-\theta|$. Maximising it is equivalent to minimising the sum of absolute deviations. If $n=2m$, moving $\theta$ by $\varepsilon$ within $(x_{(m)},x_{(m+1)})$ increases the first $m$ terms by $m\varepsilon$ and decreases the rest by the same amount. The slope changes from negative to positive across the median interval, so any $\theta\in[x_{(m)},x_{(m+1)}]$ is an MLE. For odd $n$ the sample median minimises the sum.
+\end{example}
+\begin{example}[Cauchy location]
+For $f(x;\theta)=1/[\pi(1+(x-\theta)^2)]$, the log-likelihood is
+\[\ell(\theta)=-n\log\pi-\sum_i\log(1+(x_i-\theta)^2).\]
+There can be several stationary points; solving the score equation alone does not establish a global maximum.
+\end{example}
+\begin{example}[Uniform model]
+For $X_i\iid U[0,\theta]$, the likelihood is
+\[L(\theta)=\theta^{-n}\ind_{\{0\le x_{(1)}\}}\ind_{\{x_{(n)}\le\theta\}}.\] This is decreasing on the feasible domain, so $\hat\theta=X_{(n)}$ (almost surely positive). The maximum occurs on the boundary rather than at a stationary point.
+\end{example}
+\subsection{Normal MLE and profile likelihood}
+For $X_i\iid\Normal(\mu,v)$, $v=\sigma^2>0$,
+\[\ell(\mu,v)=-\frac n2\log(2\pi)-\frac n2\log v-\frac1{2v}\sum_i(x_i-\mu)^2.\]
+Holding $v$ fixed, $\partial\ell/\partial\mu=v^{-1}\sum_i(x_i-\mu)$ and $\partial^2\ell/\partial\mu^2=-n/v<0$, so $\hat\mu=\bar x$ for every $v$. Substitute into the profile likelihood and solve
+\[\frac{\partial\ell(\bar x,v)}{\partial v}=-\frac n{2v}+\frac{\sum_i(x_i-\bar x)^2}{2v^2}=0.\]
+The sign changes from positive to negative at $\hat v=n^{-1}\sum_i(x_i-\bar x)^2$, yielding the joint MLE (provided the residual sum of squares is positive).
+\begin{theorem}[Invariance of MLE]
+If $\hat\theta$ maximises $L(\theta)$, then $g(\hat\theta)$ maximises the induced likelihood of $\psi=g(\theta)$,
+\[L^*(\psi)=\sup_{\theta:g(\theta)=\psi}L(\theta).\]
+\end{theorem}
+For injective $g$, $L^*(\psi)=L(g^{-1}(\psi))$. In either case $L^*(g(\hat\theta))=L(\hat\theta)$ is the maximal value. Hence the normal MLE of $\sigma$ is $\sqrt{n^{-1}\sum_i(X_i-\bar X)^2}$.
+\section{Score and Fisher information}
+\source{Week 2, lecture 3; main notebook pp. 16--17}
+\begin{example}[Bernoulli MLE and Weibull likelihood]
+For Bernoulli, $\ell(p)=s\log p+(n-s)\log(1-p)$, and $\ell'=s/p-(n-s)/(1-p)$. Thus $\hat p=s/n$, including boundary cases $s=0,n$. For Weibull scale $\lambda>0$ and shape $k>0$,
+\[f(x;\lambda,k)=\frac{k}{\lambda}(x/\lambda)^{k-1}e^{-(x/\lambda)^k},\quad x>0,\]
+\[\ell(\lambda,k)=n\log(k/\lambda)+(k-1)\sum_i\log(x_i/\lambda)-\sum_i(x_i/\lambda)^k.\]
+\end{example}
+\begin{definition}[Score and information]
+For a scalar parameter let $U(\theta;X)=\partial_\theta\ell(\theta;X)$ be the score. The observed information is $J(\theta)=-\partial_\theta^2\ell(\theta)$; the expected Fisher information is $I(\theta)=\Var_\theta U(\theta;X)$.
+\end{definition}
+\begin{proposition}[Information identities]
+Under regularity conditions allowing differentiation under the integral (or sum), $\E_\theta U=0$ and
+\[ I(\theta)=\E_\theta U^2=-\E_\theta\ell''(\theta)=\E_\theta J(\theta).\]
+For iid observations $I(\theta)=n i(\theta)$, where $i$ is the information in one observation.
+\end{proposition}
+\begin{proof}
+$\E U=\int (\partial_\theta f)/f\, f\dd x=\partial_\theta\int f\dd x=0$. Also $(\log f)''=f''/f-(f'/f)^2$, so
+\[\E U^2=\int f''\dd x-\E\ell''=0-\E\ell''.\]
+For an iid sample the score is the sum of independent single-observation scores, so variances add.
+\end{proof}
+\section{Cramer--Rao bound and asymptotic efficiency}
+\source{Week 3, lectures 1--2; main notebook pp. 18--21}
+\subsection{Information and the lower bound}
+For Bernoulli, $U(p)=(s-np)/(p(1-p))$. Since $\Var(s)=np(1-p)$,
+\[ I(p)=\frac n{p(1-p)},\qquad J(p)=\frac{s}{p^2}+\frac{n-s}{(1-p)^2}.\]
+\begin{theorem}[Cramer--Rao lower bound]
+If $T$ is an unbiased estimator of differentiable $g(\theta)$, under the usual regularity conditions and $I(\theta)>0$,
+\[\Var_\theta(T)\ge\frac{[g'(\theta)]^2}{I(\theta)}=\frac{[g'(\theta)]^2}{n i(\theta)}.\]
+\end{theorem}
+\begin{proof}
+Differentiate $\E_\theta T=\int T(x)f(x;\theta)\dd x=g(\theta)$ to obtain $g'(\theta)=\E_\theta[TU]=\Cov_\theta(T,U)$, since $\E U=0$. Cauchy--Schwarz gives $(g')^2\le\Var(T)\Var(U)$, proving the bound.
+\end{proof}
+\begin{example}For Bernoulli $g(p)=p$, the lower bound is $p(1-p)/n$, attained by $\bar X$.\end{example}
+\subsection{Regularity and consistency of MLE}
+The lecture's regularity assumptions include iid sampling, identifiability, parameter-independent support, an open parameter space, and suitable smoothness and interchange of differentiation and integration. Further conditions ensure existence, consistency and a nonsingular information matrix.
+\begin{theorem}[Consistency of MLE, under regularity conditions]
+If $X_i\iid f(\cdot;\theta_0)$, then $\hat\theta\overset P\to\theta_0$. For continuous $g$, $g(\hat\theta)\overset P\to g(\theta_0)$.
+\end{theorem}
+\begin{proof}[Proof sketch from the lecture]
+By the law of large numbers, $n^{-1}\ell(\theta)\overset P\to\E_{\theta_0}\log f(X;\theta)$. Jensen's inequality gives
+\[\E_{\theta_0}\log\frac{f(X;\theta)}{f(X;\theta_0)}\le\log\E_{\theta_0}\frac{f(X;\theta)}{f(X;\theta_0)}=0,\]
+with strict inequality for distinct identifiable distributions (common support). Thus the limiting criterion is maximised at $\theta_0$. Pointwise convergence alone is insufficient; the regularity conditions justify convergence of the maximisers. Apply continuous mapping to $g$.
+\end{proof}
+\subsection{Asymptotic normality and efficiency}
+\begin{definition}[Asymptotic variance and efficiency]
+If $k_n\to\infty$ and $k_n(T_n-g(\theta))\overset d\to\Normal(0,v(\theta))$, then $v(\theta)$ is the asymptotic variance for this scaling. It need not equal $\lim k_n^2\Var(T_n)$. For the usual $\sqrt n$ scaling an estimator is asymptotically efficient if $v(\theta)=[g'(\theta)]^2/i(\theta)$.
+\end{definition}
+\begin{theorem}[Asymptotic normality and delta method]
+Under regularity conditions, with differentiable $g$,
+\[\sqrt n(\hat\theta-\theta_0)\overset d\longrightarrow\Normal(0,i(\theta_0)^{-1}),\quad
+\sqrt n(g(\hat\theta)-g(\theta_0))\overset d\longrightarrow\Normal\left(0,\frac{[g'(\theta_0)]^2}{i(\theta_0)}\right).\]
+\end{theorem}
+\begin{proof}[Sketch]
+Expand the score around $\theta_0$ at an interior MLE:
+\[0\approx\ell'(\theta_0)+(\hat\theta-\theta_0)\ell''(\theta_0),\quad
+\sqrt n(\hat\theta-\theta_0)\approx\frac{n^{-1/2}\ell'(\theta_0)}{-n^{-1}\ell''(\theta_0)}.\]
+The CLT gives the numerator limit $\Normal(0,i(\theta_0))$; the LLN gives denominator limit $i(\theta_0)$. Slutsky and a first-order expansion of $g$ give the result.
+\end{proof}
+\begin{example}[Estimating the probability of zero for Poisson data]
+$U(\lambda)=-n+s/\lambda$, $J(\lambda)=s/\lambda^2$, $I(\lambda)=n/\lambda$. For $g(\lambda)=e^{-\lambda}$, the MLE $e^{-\bar X}$ has approximate variance $\lambda e^{-2\lambda}/n$. Compare $\bar Y=n^{-1}\sum_i\ind_{\{X_i=0\}}$, which is unbiased with variance $e^{-\lambda}(1-e^{-\lambda})/n$. The latter exceeds the asymptotic bound because $e^\lambda-1\ge\lambda$.
+\end{example}
+\section{Multivariate likelihood and information}
+\source{Week 3, lecture 3; main notebook pp. 22--23}
+For $\theta\in\R^k$, the score is a column vector $U=\nabla_\theta\ell$, and
+\[I(\theta)=\E_\theta[UU^T],\qquad J(\theta)=-\nabla^2_\theta\ell(\theta),\qquad I(\theta)=\E_\theta J(\theta).\]
+Under the information identities $I$ is the covariance matrix of the score and is positive semidefinite. Under regularity and invertibility of the single-observation information $i$,
+\[\sqrt n(\hat\theta-\theta_0)\overset d\to\Normal_k(0,i(\theta_0)^{-1}).\]
+For differentiable scalar $g$,
+\[\sqrt n(g(\hat\theta)-g(\theta_0))\overset d\to\Normal(0,\nabla g(\theta_0)^Ti(\theta_0)^{-1}\nabla g(\theta_0)).\]
+\begin{example}[Normal information]
+Write $v=\sigma^2$ and $\theta=(\mu,v)^T$. The score and observed information are
+\[U=\begin{pmatrix}v^{-1}\sum_i(x_i-\mu)\\-n/(2v)+\sum_i(x_i-\mu)^2/(2v^2)\end{pmatrix},\]
+\[J=\begin{pmatrix}n/v&v^{-2}\sum_i(x_i-\mu)\\v^{-2}\sum_i(x_i-\mu)&-n/(2v^2)+v^{-3}\sum_i(x_i-\mu)^2\end{pmatrix}.\]
+Taking expectations, $I=\operatorname{diag}(n/v,n/(2v^2))$. For $g(\mu,v)=\sqrt v=\sigma$, $\nabla g=(0,1/(2\sigma))^T$ and
+\[\nabla g^T i^{-1}\nabla g=\frac{\sigma^2}{2},\qquad \sqrt n(\hat\sigma-\sigma)\overset d\to\Normal(0,\sigma^2/2).\]
+\end{example}
+\section{Multiple linear regression}
+\source{Week 4, lectures 1--2; main notebook pp. 24--27}
+\subsection{Model and conditional likelihood}
+Let $Y$ be a response and $x=(x_1,\ldots,x_p)$ a row vector of covariates (predictors/features). The working model is
+\[Y=x\beta+\varepsilon,\qquad \varepsilon\sim\Normal(0,\sigma^2),\qquad Y\mid x\sim\Normal(x\beta,\sigma^2).\]
+Usually $x_1=1$ gives an intercept. For independent observations $(Y_i,x_i)$, if the distribution of the covariates does not involve $(\beta,\sigma^2)$, then the joint likelihood factors into the conditional likelihood and a parameter-free covariate density. We may therefore maximise
+\[L_c(\beta,\sigma^2)=\prod_{i=1}^n (2\pi\sigma^2)^{-1/2}\exp[-(y_i-x_i\beta)^2/(2\sigma^2)].\]
+In matrix notation $y\in\R^n$, $X\in\R^{n\times p}$ (rows $x_i$), $\beta\in\R^p$ and
+\[Y=X\beta+\varepsilon,\quad \varepsilon\sim\Normal_n(0,\sigma^2I),\quad \RSS(\beta)=(y-X\beta)^T(y-X\beta).\]
+\subsection{Least squares and MLE}
+\begin{theorem}[Normal equations]
+If $X$ has full column rank, the unique least-squares estimate of $\beta$ is
+\[X^TX\hat\beta=X^Ty,\qquad \hat\beta=(X^TX)^{-1}X^Ty.\]
+For normal errors it is also the MLE. With $\RSS=\RSS(\hat\beta)$, $\hat\sigma^2_{\mathrm{MLE}}=\RSS/n$ and $s^2=\RSS/(n-p)$ is unbiased.
+\end{theorem}
+\begin{proof}
+The gradient of $\RSS$ is $-2X^T(y-X\beta)$. At a stationary point, for $u\in\R^p$ and $h\in\R$,
+\[\RSS(\hat\beta+hu)=\RSS(\hat\beta)-2hu^TX^T(y-X\hat\beta)+h^2u^TX^TXu.\]
+The middle term vanishes, and $u^TX^TXu>0$ for $u\ne0$ by full rank. Hence this is the unique minimiser. The normal conditional log-likelihood equals $-n\log(2\pi\sigma^2)/2-\RSS(\beta)/(2\sigma^2)$; maximising over $\sigma^2$ then gives $\RSS/n$. Unbiasedness of $s^2$ follows below.
+\end{proof}
+\subsection{Sampling distributions and QR decomposition}
+For a random vector $V$ with mean $\mu_V$ and covariance $\Sigma_V$, $AV$ has mean $A\mu_V$ and covariance $A\Sigma_VA^T$. Thus conditionally on $X$,
+\begin{align*}
+\E(\hat\beta)&=(X^TX)^{-1}X^TX\beta=\beta,\\
+\Cov(\hat\beta)&=(X^TX)^{-1}X^T(\sigma^2I)X(X^TX)^{-1}=\sigma^2(X^TX)^{-1},\\
+\hat\beta&\sim\Normal_p(\beta,\sigma^2(X^TX)^{-1}).
+\end{align*}
+The last result holds by linear transformation of $Y$. Take a full QR factorisation $X=Q\binom{R}{0}$, where $Q$ is orthogonal and $R$ is an invertible $p\times p$ upper triangular matrix. Write $Q^TY=\binom{f}{r}$ with $f\in\R^p$, $r\in\R^{n-p}$. Orthogonality gives
+\[\norm{Y-X\beta}^2=\norm{f-R\beta}^2+\norm{r}^2.\]
+Hence $\hat\beta=R^{-1}f$ and $\RSS=\norm r^2$. Further,
+\[\begin{pmatrix}f\\r\end{pmatrix}\sim\Normal_n\left(\begin{pmatrix}R\beta\\0\end{pmatrix},\sigma^2 I\right).\]
+Consequently $f$ and $r$ are independent, $r_j\iid\Normal(0,\sigma^2)$ and
+\[\frac{\RSS}{\sigma^2}=\frac{(n-p)s^2}{\sigma^2}\sim\chi^2_{n-p},\qquad \E(s^2)=\sigma^2.\]
+Since $\hat\beta$ and $s^2$ are independent, for any component $j$,
+\[\frac{\hat\beta_j-\beta_j}{s\sqrt{[(X^TX)^{-1}]_{jj}}}\sim t_{n-p}.\]
+\section{Projection, leverage and influence}
+\source{Week 4, lecture 3; main notebook pp. 27--28}
+\begin{definition}[Hat matrix]
+$H=X(X^TX)^{-1}X^T$ is the orthogonal projection onto the column space of $X$. The fitted values and residuals are $\hat y=Hy$ and $e=(I-H)y$.
+\end{definition}
+The identities $H^T=H$, $H^2=H$, $HX=X$, and $\operatorname{tr}(H)=p$ follow by multiplication and the cyclic property of trace. Hence
+\[\E(\hat Y)=X\beta,\quad \Cov(\hat Y)=\sigma^2H,\quad \E(e)=0,\quad \Cov(e)=\sigma^2(I-H).\]
+For example $\Cov(e)=(I-H)\sigma^2I(I-H)^T=\sigma^2(I-2H+H^2)$. Residuals therefore have different variances.
+\begin{definition}[Leverage and standardised residuals]
+The diagonal entry $h_{ii}$ is the leverage of observation $i$ and
+\[r_i=\frac{e_i}{s\sqrt{1-h_{ii}}}\]
+is its internally standardised residual. The leverage depends on $X$, not $Y$. Average leverage is $p/n$; the lecture suggests investigating values above $2p/n$. Large leverage can draw a fitted value towards an observation and make its residual small.
+\end{definition}
+\begin{definition}[Influence and Cook's distance]
+An observation is influential if deleting it substantially changes the fit. Write $\hat\beta_{(i)}$ for the estimate without observation $i$ and $\hat y_{(i)}=X\hat\beta_{(i)}$ (predictions at all original rows). Cook's distance is
+\[D_i=\frac{\norm{\hat y-\hat y_{(i)}}^2}{ps^2}=\frac{r_i^2}{p}\frac{h_{ii}}{1-h_{ii}}.\]
+\end{definition}
+Influence depends on both residual size and leverage. $D_i$ around or above 1 is a strong indication of influence; $D_i>4/(n-p)$ is worth investigating (heuristics, not formal tests).
+\section{Regression diagnostics and transformations}
+\source{Week 5, lectures 1--2; main notebook pp. 29--31}
+\subsection{Outliers and deleted residuals}
+An outlier is an observation poorly fitted by the model. A large residual is not necessarily exceptional when $n$ is large, and an influential observation can reduce its own residual. Consider the fit excluding observation $i$, assuming the reduced design $X_{(i)}$ remains full rank. Then
+\begin{align*}
+\Var(Y_i-x_i\hat\beta_{(i)})&=\Var(\varepsilon_i)+\Var(x_i\hat\beta_{(i)})\\
+&=\sigma^2[1+x_i(X_{(i)}^TX_{(i)})^{-1}x_i^T].
+\end{align*}
+The errors in the deleted fit are independent of $Y_i$. The externally studentised residual is
+\[t_i=\frac{Y_i-x_i\hat\beta_{(i)}}{s_{(i)}\sqrt{1+x_i(X_{(i)}^TX_{(i)})^{-1}x_i^T}}=\frac{e_i}{s_{(i)}\sqrt{1-h_{ii}}}\sim t_{n-p-1}.\]
+Here $s_{(i)}^2$ uses $n-p-1$ residual degrees of freedom. If $A_i$ is the event of falsely flagging observation $i$, then $\Pr(\cup_i A_i)\le\sum_i\Pr(A_i)$. To bound the overall error by $\alpha$, use a two-sided cutoff $t_{n-p-1,1-\alpha/(2n)}$ for each $|t_i|$ (Bonferroni).
+\subsection{Mean structure}
+Plot residuals against fitted values and each covariate; under a suitable mean model there should be no systematic trend. An added-variable plot for covariate $x_j$ plots residuals from regressing $y$ on all other covariates against residuals from regressing $x_j$ on the same covariates. A partial-residual plot displays $e_i+\hat\beta_jx_{ij}$ against $x_{ij}$. Nonlinear trends may suggest transformed predictors, e.g.
+\[Y=\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_1^2+\varepsilon.\]
+\subsection{Collinearity}
+If $Xc=0$ for a nonzero $c$, then $X^TX$ is singular and coefficients are not uniquely identified. Near-collinearity leads to imprecise estimates and sensitivity to measurement error. Detection methods:
+\begin{itemize}
+\item Pairwise correlations near $\pm1$ (cannot detect all multivariate dependencies).
+\item Condition number $\kappa(X)=\sqrt{\lambda_{\max}(X^TX)/\lambda_{\min}(X^TX)}$; $\kappa>30$ suggests possible problems, although scaling affects it.
+\item Variance inflation factors (VIF): regress covariate $j$ on all other predictors, including the intercept, and let $R_j^2$ be its coefficient of determination. For a nonconstant predictor,
+\[\Var(\hat\beta_j)=\frac{\sigma^2}{\sum_i(x_{ij}-\bar x_j)^2}\underbrace{\frac1{1-R_j^2}}_{\mathrm{VIF}_j}.\]
+VIF above 5 is worth investigating; above 10 suggests substantial collinearity.
+\end{itemize}
+If $x_j$ is rescaled to $(x_j+a)/b$, the new slope is $b\hat\beta_j$ and its standard error scales by $|b|$; fitted values, residual variance and the magnitude of its $t$-statistic are unchanged (with an intercept).
+\subsection{Transforming the response}
+If $\log Y=\beta_0+\beta_1x+\varepsilon$, then $Y=e^{\beta_0+\beta_1x}e^\varepsilon$. For normal errors,
+\[\E(Y\mid x)=e^{\beta_0+\beta_1x}e^{\sigma^2/2},\qquad \Var(Y\mid x)=e^{2(\beta_0+\beta_1x)}\Var(e^\varepsilon).\]
+In particular $\Var(Y\mid x)$ is proportional to $[\E(Y\mid x)]^2$.
+\begin{definition}[Box--Cox family]
+For positive $y$,
+\[g_\lambda(y)=\begin{cases}(y^\lambda-1)/\lambda,&\lambda\ne0,\\\log y,&\lambda=0.\end{cases}\]
+The logarithm is the continuous limit as $\lambda\to0$.
+\end{definition}
+\section{Box--Cox likelihood and Gauss--Markov theorem}
+\source{Week 5, lecture 3; main notebook pp. 32--33}
+\subsection{Profile likelihood for a response transformation}
+The working transformed model is $g_\lambda(Y_i)=x_i\beta+\varepsilon_i$, $\varepsilon_i\iid\Normal(0,\sigma^2)$. Since $g_\lambda$ is increasing and $g'_\lambda(y)=y^{\lambda-1}$, the conventional Box--Cox likelihood includes a Jacobian factor:
+\[L(\beta,\sigma^2,\lambda)=\prod_i(2\pi\sigma^2)^{-1/2}\exp\left[-\frac{(g_\lambda(y_i)-x_i\beta)^2}{2\sigma^2}\right]y_i^{\lambda-1}.\]
+For fixed $\lambda$, $\hat\beta_\lambda=(X^TX)^{-1}X^Tg_\lambda(y)$ and $\hat\sigma_\lambda^2=n^{-1}\norm{g_\lambda(y)-X\hat\beta_\lambda}^2$. Thus the profile log-likelihood is
+\[\ell_p(\lambda)=-\frac n2\log\hat\sigma_\lambda^2+(\lambda-1)\sum_i\log y_i+\text{constant}.\]
+Maximise this over $\lambda$. The expression is the conventional working likelihood used in the lecture; for nonzero $\lambda$ the transform has a restricted range, so an exactly normal model on that range would require a normalisation adjustment.
+\subsection{Best linear unbiased estimation}
+\begin{theorem}[Gauss--Markov]
+Suppose $Y=X\beta+\varepsilon$, $\E\varepsilon=0$, $\Cov(\varepsilon)=\sigma^2I$ and $X$ has full column rank. For any $t\in\R^p$, $t^T\hat\beta$ is the best (minimum-variance) linear unbiased estimator of $t^T\beta$. Normality is not needed.
+\end{theorem}
+\begin{proof}
+Let $\tilde\psi=c^TY$ be any unbiased linear estimator of $\psi=t^T\beta$. Then $c^TX=t^T$ since $\E(c^TY)=c^TX\beta$ for all $\beta$. Also
+\[\Var(\tilde\psi)=\sigma^2c^Tc,\quad \Var(t^T\hat\beta)=\sigma^2t^T(X^TX)^{-1}t=\sigma^2c^THc.\]
+Hence their difference is $\sigma^2c^T(I-H)c=\sigma^2\norm{(I-H)c}^2\ge0$ since $I-H$ is symmetric and idempotent.
+\end{proof}
+\section{Logistic regression}
+\source{Week 6, lectures 1--2; main notebook pp. 34--36}
+\subsection{Model and interpretation}
+For independent binary responses conditional on covariates, $Y_i\sim\operatorname{Bernoulli}(p_i)$, where
+\[\log\frac{p_i}{1-p_i}=x_i\beta,\quad p_i=F(x_i\beta),\quad F(z)=\frac{e^z}{1+e^z}.\]
+The log-odds (logit) is the linear predictor. $F(z)\in(0,1)$ for all finite $z$, with limits 0 and 1. A one-unit increase in covariate $j$ multiplies the odds by $e^{\beta_j}$ holding other covariates fixed. It does not multiply the probability by that amount.
+\subsection{Likelihood, score and information}
+Note $F'(z)=F(z)(1-F(z))$. The conditional likelihood and log-likelihood are
+\begin{align*}
+L(\beta)&=\prod_i p_i^{y_i}(1-p_i)^{1-y_i},\\
+\ell(\beta)&=\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)]\\
+&=\sum_i[y_ix_i\beta-\log(1+e^{x_i\beta})].
+\end{align*}
+Differentiation gives the nonlinear score equations
+\[\frac{\partial\ell}{\partial\beta_j}=\sum_i x_{ij}(y_i-p_i),\qquad U=X^T(y-p)=0.\]
+The $(j,k)$ Hessian entry is $-\sum_i x_{ij}p_i(1-p_i)x_{ik}$. With $W=\operatorname{diag}(p_i(1-p_i))$,
+\[J(\beta)=I(\beta)=X^TWX.\]
+Observed and expected information agree conditional on $X$, since the Hessian does not depend on $y$. The MLE is obtained numerically (IRLS, next lecture). When a finite regular MLE exists,
+\[\hat\beta\mathrel{\dot\sim}\Normal_p(\beta,(X^TWX)^{-1}),\qquad \widehat{\se}(\hat\beta_j)=\sqrt{[(X^T\hat W X)^{-1}]_{jj}}.\]
+\subsection{Prediction and diagnostics}
+For a new covariate row $x_*$, $\hat\eta_*=x_*\hat\beta$ and $\hat p_*=F(\hat\eta_*)$. The estimated variance of the linear predictor is $x_*(X^T\hat W X)^{-1}x_*^T$. By the delta method,
+\[\widehat{\Var}(\hat p_*)\approx[\hat p_*(1-\hat p_*)]^2\,x_*(X^T\hat W X)^{-1}x_*^T.\]
+Raw residuals $y_i-\hat p_i$ are not particularly informative individually for binary responses. Binned residual plots group observations along a predictor or fitted value, then plot the average residual for each bin with approximate $\pm1.96$ standard-error bands. Under a suitable model the bin means should be close to zero and roughly 95\% within the bands. The weighted hat matrix is
+\[H=W^{1/2}X(X^TWX)^{-1}X^TW^{1/2},\]
+with leverages depending on both the covariates and the weights.
+\section{Iteratively reweighted least squares and study design}
+\source{Week 6, lecture 3; main notebook pp. 37--38}
+\subsection{IRLS}
+To solve $X^T(y-p)=0$, start with $\beta^*$ and approximate
+\[F(x_i\beta)\approx p_i^*+p_i^*(1-p_i^*)x_i(\beta-\beta^*),\quad p_i^*=F(x_i\beta^*).\]
+Define the weights and working response by
+\[w_i^*=p_i^*(1-p_i^*),\qquad z_i^*=x_i\beta^*+\frac{y_i-p_i^*}{w_i^*}.\]
+Substitution into the score gives $\sum_i x_{ij}w_i^*(z_i^*-x_i\beta)=0$. The new iterate solves
+\[X^TW^*X\beta^{\mathrm{new}}=X^TW^*z^*,\]
+which is the normal equation of $\min_\beta\sum_iw_i^*(z_i^*-x_i\beta)^2$. Equivalently,
+\[\beta^{\mathrm{new}}=\beta^*+(X^TW^*X)^{-1}X^T(y-p^*).\]
+Recompute weights and working responses and iterate to convergence. This is Newton--Raphson applied to the logistic likelihood, whenever the information matrix is invertible.
+\subsection{Prospective and retrospective sampling}
+In a prospective study units are sampled, covariates measured, then outcomes observed going forward. In a retrospective study sampling depends on outcomes; covariates are then recorded. Let $Z_i=1$ if a unit is included, and $\pi_y=\Pr(Z_i=1\mid Y_i=y,x_i)$ depend only on $y$. By Bayes' rule,
+\begin{align*}
+\Pr(Y_i=1\mid Z_i=1,x_i)&=\frac{\pi_1p_i}{\pi_1p_i+\pi_0(1-p_i)}\\
+&=\frac{\exp(x_i\beta+\log(\pi_1/\pi_0))}{1+\exp(x_i\beta+\log(\pi_1/\pi_0))}.
+\end{align*}
+Thus if $\pi_0,\pi_1>0$ and an intercept is included, the retrospective logistic regression has the same slope coefficients, but its intercept is shifted by $\log(\pi_1/\pi_0)$.
+\section{Confidence intervals and pivotal quantities}
+\source{Week 7, lectures 1--2; main notebook pp. 39--43}
+\subsection{Confidence and margin of error}
+A point estimate does not express sampling uncertainty. Confidence intervals formalise closeness via a margin of error and reliability via a confidence level. For a proportion, recall the approximate interval $\hat p\pm z_{1-\alpha/2}\sqrt{\hat p(1-\hat p)/n}$ (derived next lecture). Standard normal critical values for 90\%, 95\% and 99\% are approximately 1.645, 1.960 and 2.576.
+\begin{example}For 23 successes in $n=47$, $\hat p=23/47\approx0.489$. The 90\% interval is approximately $(0.369,0.609)$.\end{example}
+\begin{definition}[Pivot]
+A pivotal quantity $Q(X,\theta)$ is a function of the sample and possibly unknown parameters whose distribution does not depend on unknown parameters. It need not be directly computable from data alone.
+\end{definition}
+If $a,b$ are constants satisfying $\Pr_\theta(a\le Q(X,\theta)\le b)=1-\alpha$, rearrange the inequalities to isolate the target parameter. In these notes $z_u,t_{\nu,u},\chi^2_{\nu,u}$ denote lower-tail $u$-quantiles.
+\subsection{Normal mean with known variance}
+If $X_i\iid\Normal(\mu,\sigma^2)$ and $\sigma$ is known, $(\bar X-\mu)/(\sigma/\sqrt n)\sim\Normal(0,1)$. Consequently
+\begin{align*}
+1-\alpha&=\Pr\left(-z_{1-\alpha/2}\le\frac{\bar X-\mu}{\sigma/\sqrt n}\le z_{1-\alpha/2}\right)\\
+&=\Pr\left(\bar X-z_{1-\alpha/2}\frac\sigma{\sqrt n}\le\mu\le\bar X+z_{1-\alpha/2}\frac\sigma{\sqrt n}\right).
+\end{align*}
+The resulting interval is $\bar X\pm z_{1-\alpha/2}\sigma/\sqrt n$. Here $\bar X$ is random before observing the data; $\mu$ is fixed.
+\subsection{Normal mean with unknown variance}
+By Lecture 1, $\bar X$ and $S^2$ are independent, and $V=(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$. The ratio of independent $Z\sim\Normal(0,1)$ and $\sqrt{V/\nu}$ for $V\sim\chi_\nu^2$ defines the Student $t_\nu$ distribution. Hence
+\[T=\frac{(\bar X-\mu)/(\sigma/\sqrt n)}{S/\sigma}=\frac{\bar X-\mu}{S/\sqrt n}\sim t_{n-1}.\]
+Using symmetry gives the exact interval
+\[\boxed{\bar X\pm t_{n-1,1-\alpha/2}\frac S{\sqrt n}}.\]
+For a 97\% confidence level and $n=42$, use \texttt{qt(0.985,41)} $\approx2.248$. The $t$ distribution has heavier tails than the normal and approaches it as degrees of freedom increase.
+\subsection{Normal population variance}
+The pivot $(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$ gives
+\[1-\alpha=\Pr\left(\chi^2_{n-1,\alpha/2}\le\frac{(n-1)S^2}{\sigma^2}\le\chi^2_{n-1,1-\alpha/2}\right).\]
+Inverting the positive quantities yields the generally asymmetric interval
+\[\boxed{\left[\frac{(n-1)S^2}{\chi^2_{n-1,1-\alpha/2}},\frac{(n-1)S^2}{\chi^2_{n-1,\alpha/2}}\right]}.\]
+Taking square roots gives an interval for $\sigma$.
+\begin{example}[Aspirin weight]
+With $n=25$, $S=1.3$ mg, the 95\% chi-square quantiles on 24 df are 12.4 and 39.4. Thus the interval for $\sigma^2$ is approximately $(1.03,3.27)$ mg$^2$, and for $\sigma$ is $(1.01,1.81)$ mg. The latter is not symmetric around $S=1.3$ mg.
+\end{example}
+For discrete data a standardised variable need not be an exact pivot: for $X\sim\operatorname{Bin}(5,p)$, the support of $(X-5p)/\sqrt{5p(1-p)}$ depends on $p$. At $p=0.4$, $\E X=2$, $\Var(X)=1.2$. Limit theorems can nevertheless supply asymptotic pivots.
+\section{Proportion intervals and Bayesian uncertainty}
+\source{Week 7, lecture 3; main notebook pp. 44--46}
+\subsection{Population proportion}
+For $X\sim\operatorname{Bin}(n,p)$, $\hat p=X/n$ has mean $p$ and variance $p(1-p)/n$. By the CLT, for fixed $0<p<1$,
+\[\frac{\hat p-p}{\sqrt{p(1-p)/n}}\overset d\longrightarrow\Normal(0,1).\]
+Substituting $\hat p$ for $p$ in the standard error (Slutsky) gives the approximate Wald interval
+\[\hat p\pm z_{1-\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}n}.\]
+This is a large-sample approximation, not an exact CI; it can be poor when success or failure counts are small (including boundary values of $\hat p$).
+\begin{definition}[Confidence interval procedure]
+For data $X$ with parameter $\theta$, an interval with random endpoints $T_1(X),T_2(X)$ is an exact $(1-\alpha)100\%$ confidence interval procedure if
+\[\Pr_\theta(T_1(X)\le\theta\le T_2(X))=1-\alpha,\qquad\forall\theta\in\Theta.\]
+It is conservative if coverage is at least $1-\alpha$ for every $\theta$.
+\end{definition}
+The endpoints depend only on observed data. The confidence statement describes the long-run coverage of the procedure, not a probability that a fixed parameter is within a particular realised interval. A confidence interval can be viewed as the range of parameter values consistent with data in the sense of test inversion.
+\subsection{Bayesian uncertainty and beta prior}
+Bayesian inference instead treats $p$ as uncertain and describes it by a prior density. With $X\mid p\sim\operatorname{Bin}(n,p)$,
+\[f(p\mid x)=\frac{f(x\mid p)f(p)}{f(x)}\propto f(x\mid p)f(p),\qquad f(x\mid p)\propto p^x(1-p)^{n-x}.\]
+For a beta prior $p\sim\operatorname{Beta}(a,b)$, $f(p)\propto p^{a-1}(1-p)^{b-1}$, the posterior is
+\[p\mid x\sim\operatorname{Beta}(a+x,b+n-x).\]
+The lecture compares three prior beliefs: a weak 50--50 belief ($a=b=2$); a uniform prior ($a=b=1$); and a strong belief centred at 0.3 ($a=30,b=70$). With 23 successes out of 47, the corresponding posteriors are $\operatorname{Beta}(25,26)$, $\operatorname{Beta}(24,25)$ and $\operatorname{Beta}(53,94)$.
+\section{Credible intervals and hypothesis tests}
+\source{Week 8, lectures 1--2; main notebook pp. 47--50}
+\subsection{Credible intervals}
+The full posterior distribution represents uncertainty after observing data. An equal-tailed 95\% credible interval is the interval between the posterior 0.025 and 0.975 quantiles. For the three priors in the previous lecture, the handwritten results are approximately
+\[ (0.355,0.626),\qquad (0.352,0.628),\qquad (0.285,0.439).\]
+These can be obtained with \texttt{qbeta(c(0.025,0.975),a+x,b+n-x)}. A Bayesian credible interval has posterior probability 0.95, conditional on the model, prior and data, unlike a frequentist confidence interval.
+\subsection{Decision rules}
+A hypothesis test is a decision rule specifying when to reject a null hypothesis $H_0$ in favour of an alternative $H_1$. Hypotheses are claims about population parameters, not observed statistics. For a point null $H_0:\theta=\theta_0$, alternatives can be right-sided, left-sided or two-sided.
+\begin{example}[Cholesterol drug; Example 7.1]
+For $n=27$ patients, record $X_i=$ LDL before treatment minus LDL after six months. To test whether the drug is effective, one might choose the sample minimum, median, or mean as a statistic, depending on the parameter of interest; a rule using an arbitrary single observation is possible but discards information. For mean improvement, $H_0:\mu=0$ versus $H_1:\mu>0$, a candidate rule rejects when $\bar X\ge0.3$ mmol/L. Cutoffs 0.2 and 0.5 define different rules.
+\end{example}
+\begin{example}[Calibration; Example 7.2]
+If the accepted gravitational acceleration is $9.807$ m/s$^2$ and a technician suspects miscalibration, use $H_0:\mu=9.807$ versus $H_1:\mu\ne9.807$.
+\end{example}
+A test statistic $T(X)$ summarises observed data. MoM or MLE often suggests a choice: $\bar X$ for a normal or Poisson mean, $S^2$ for variance, $1/\bar X$ for exponential rate, and $X_{(n)}$ for a uniform upper endpoint. The likelihood-ratio principle provides a systematic alternative.
+\begin{definition}[Critical region]
+Reject $H_0$ if $T(X)\in C$. For an increasing statistic, typical right-, left- and two-sided rejection regions are $[c,\infty)$, $(-\infty,c]$, and $(-\infty,c_1]\cup[c_2,\infty)$, respectively.
+\end{definition}
+\subsection{Errors and significance}
+Type I error is rejecting a true $H_0$; Type II error is failing to reject a false $H_0$. For a simple null,
+\[\alpha=\Pr_{H_0}(T(X)\in C).\]
+More generally a level-$\alpha$ test has rejection probability at most $\alpha$ for all parameter values under the null. In the cholesterol example, taking $\sigma=1.1$ mmol/L and using a normal approximation,
+\[\Pr_0(\bar X\ge0.3)\approx1-\Phi(0.3\sqrt{27}/1.1)=0.078.\]
+Cutoffs 0.5 and 0.2 give approximately 0.009 and 0.172 respectively. Raising the cutoff decreases Type I error but also decreases power.
+\section{Power and the Neyman--Pearson paradigm}
+\source{Week 8, lecture 3; main notebook pp. 51--53}
+To set Type I error at 5\% in Example 7.1, solve $\Pr_0(\bar X\ge c)=0.05$. The normal approximation gives $c=1.645(1.1/\sqrt{27})\approx0.348$, so the lecture uses the rounded rule $\bar X\ge0.35$.
+\begin{definition}[Type II error and power]
+For $\theta$ in the alternative, $\beta(\theta)=\Pr_\theta(T\notin C)$ and $\operatorname{power}(\theta)=1-\beta(\theta)=\Pr_\theta(T\in C)$.
+\end{definition}
+A composite alternative has many parameter values, so power is a function, not one number. For the rounded cholesterol cutoff,
+\[\operatorname{power}(\mu)=1-\Phi\left(\frac{0.35-\mu}{1.1/\sqrt{27}}\right).\]
+At $\mu=0.1$, power is approximately 0.119; at $\mu=0.5$, approximately 0.761. A rule which never rejects has zero Type I error but zero power.
+\begin{definition}[Most powerful test]
+The Neyman--Pearson paradigm is to first restrict Type I error to a suitably low level $\alpha$ and then maximise power under the alternative. A most powerful test at level $\alpha$ maximises power among all level-$\alpha$ tests for a given alternative.
+\end{definition}
+\begin{theorem}[Neyman--Pearson likelihood ratio principle]
+For simple hypotheses $H_0:\theta=\theta_0$ and $H_1:\theta=\theta_1$, a likelihood ratio test rejects for small values of
+\[\frac{L(\theta_0;X)}{L(\theta_1;X)}\le c.\]
+With its cutoff chosen to attain level $\alpha$ (randomisation on the boundary if necessary), it is most powerful at that level. A test most powerful at every parameter value in a composite alternative is uniformly most powerful (UMP).
+\end{theorem}
+\section{Likelihood ratio tests and p-values}
+\source{Week 9, lectures 1--2; main notebook pp. 54--58}
+\subsection{Normal data, known variance}
+\begin{example}[Example 7.3]
+Let $X_i\iid\Normal(\mu,\sigma^2)$ with $\sigma$ known. To test $H_0:\mu=\mu_0$ versus $H_1:\mu=\mu_1$,
+\begin{align*}
+\frac{L(\mu_0)}{L(\mu_1)}&=\exp\left\{\frac{\sum_i(X_i-\mu_1)^2-\sum_i(X_i-\mu_0)^2}{2\sigma^2}\right\}\\
+&=\exp\left\{\frac n{2\sigma^2}[(\bar X-\mu_1)^2-(\bar X-\mu_0)^2]\right\}.
+\end{align*}
+The second equality follows by writing $X_i-\mu_j=X_i-\bar X+\bar X-\mu_j$; the cross term sums to zero. The difference of squares is linear in $\bar X$ with slope $2(\mu_0-\mu_1)$. If $\mu_1>\mu_0$, small likelihood ratios correspond to large $\bar X$; if $\mu_1<\mu_0$, the reverse holds. Since the ordering is independent of the exact alternative value, the corresponding one-sided tests are UMP. Set the cutoff using the null distribution $\bar X\sim\Normal(\mu_0,\sigma^2/n)$.
+\end{example}
+With $Z=(\bar X-\mu_0)/(\sigma/\sqrt n)$, the level-$\alpha$ rejection regions are
+\[\begin{array}{c|l}
+H_1&\text{Reject if}\\\hline
+\mu>\mu_0&Z\ge z_{1-\alpha}\\
+\mu<\mu_0&Z\le z_{\alpha}\\
+\mu\ne\mu_0&|Z|\ge z_{1-\alpha/2}
+\end{array}\]
+The two-sided test uses more extreme cutoffs and is not UMP against both one-sided alternatives. For normal observations the standard normal null distribution is exact; for nonnormal data it may be justified approximately via the CLT.
+\subsection{Normal data, unknown variance}
+Replace $\sigma$ by $S$ and use the exact null pivot $T=(\bar X-\mu_0)/(S/\sqrt n)\sim t_{n-1}$. The corresponding regions are $T\ge t_{n-1,1-\alpha}$, $T\le t_{n-1,\alpha}$ and $|T|\ge t_{n-1,1-\alpha/2}$. For example, the right-sided rule is $\bar X\ge\mu_0+t_{n-1,1-\alpha}S/\sqrt n$.
+\subsection{Poisson likelihood ratio test}
+If $X_i\iid\operatorname{Pois}(\lambda)$ and $H_1:\lambda=\lambda_1>\lambda_0$, put $S=\sum_iX_i$. Then
+\[\frac{L(\lambda_0)}{L(\lambda_1)}=e^{n(\lambda_1-\lambda_0)}\left(\frac{\lambda_0}{\lambda_1}\right)^S.\]
+Because $\lambda_0/\lambda_1<1$, reject for $S\ge d$. The cutoff is the smallest integer $d$ such that $\Pr_{\lambda_0}(S\ge d)\le\alpha$, using $S\sim\operatorname{Pois}(n\lambda_0)$ under $H_0$. It does not depend on $\lambda_1$, so the same ordering gives a UMP test (with boundary randomisation if required for exact size).
+\begin{example}[Example 7.4: phone calls]
+For $n=15$, $\lambda_0=7.3$ calls/hour, $\alpha=0.05$, $S\sim\operatorname{Pois}(109.5)$. In R, \texttt{qpois(0.95,109.5)} returns 127. The tail probabilities at 128 and 127 are respectively 0.04536 and 0.05473. Reject when $S\ge128$, equivalently $\bar X\ge128/15\approx8.53$. For comparison, a generic one-sample $t$ test would reject when $\bar X\ge7.3+t_{14,0.95}S_X/\sqrt{15}$, where $S_X$ denotes the sample standard deviation. The Poisson-specific test is designed for the Poisson model; a misspecified count model can invalidate its Type I error control, whereas the generic test can be more robust asymptotically.
+\end{example}
+\subsection{Constructing a test and interpreting p-values}
+The lecture's workflow is: identify the population parameter; state $H_0,H_1$; select a statistic and critical region; set Type I error; assess power. For observed $t_{\mathrm{obs}}=T(x)$, the p-value is the null probability of a result at least as extreme as the observed result, in the direction of the alternative. For a right-tailed statistic use $\Pr_0(T\ge t_{\mathrm{obs}})$, for a left-tailed statistic use $\Pr_0(T\le t_{\mathrm{obs}})$. For the equal-tailed two-sided convention used in the lectures,
+\[p=\min\{1,2\min[\Pr_0(T\le t_{\mathrm{obs}}),\Pr_0(T\ge t_{\mathrm{obs}})]\}.\]
+For other discrete or asymmetric tests, the two-sided ordering must be specified. Reject when $p\le\alpha$ for the corresponding test.
+\begin{example}[Tutorial 10: phone calls]
+Counts are $7,11,10,11,6,7,10,9,7,5,11,5,9,6,18$. Their sum is 132, exceeding the critical value 128. The right-tailed p-value is $\Pr(\operatorname{Pois}(109.5)\ge132)=1-\texttt{ppois(131,109.5)}\approx0.02$. Under the null, a count total this large or larger occurs roughly 2\% of the time.
+\end{example}
+\section{Test inversion and the generalised likelihood ratio}
+\source{Week 9, lecture 3; main notebook pp. 59--60}
+\subsection{Evidence and confidence interval duality}
+The lecture uses the rough evidence scale: $p<0.01$ very strong evidence against $H_0$; $0.01$--$0.05$ moderate; $0.05$--$0.10$ weak/borderline; above $0.10$ little evidence. There are no firm boundaries. A p-value is not the probability that the null is true.
+Given data, a confidence set can be constructed by retaining all parameter values for which the corresponding null is not rejected at level $\alpha$:
+\[C(x)=\{\theta_0:T_{\theta_0}(x)\text{ is not in its rejection region}\}.\]
+For instance, the two-sided $t$ test retains $\mu_0$ when
+\[\left|\frac{\bar X-\mu_0}{S/\sqrt n}\right|\le t_{n-1,1-\alpha/2},\]
+which rearranges to $\mu_0\in[\bar X-tS/\sqrt n,\bar X+tS/\sqrt n]$. This is the same CI as in Lecture 13. Test inversion is useful when exact pivots are unavailable.
+\subsection{Generalised likelihood ratio test (GLRT)}
+\begin{definition}[GLRT]
+Let $\Theta_0\subseteq\Theta$ be the null parameter space and $\Theta_1=\Theta\setminus\Theta_0$ the alternative. The likelihood ratio in the lecture is
+\[\Lambda=\frac{\sup_{\theta\in\Theta_0}L(\theta;X)}{\sup_{\theta\in\Theta_1}L(\theta;X)}.\]
+For nested models we use the equivalent standard convention with $\sup_{\theta\in\Theta}L(\theta;X)$ in the denominator; this ensures $0\le\Lambda\le1$. The two denominators coincide when the unrestricted maximum is attained or approached under the alternative (as in the continuous examples below); otherwise the standard ratio is the original ratio capped at 1. Reject for small $\Lambda$ or large $-2\log\Lambda$.
+\end{definition}
+\subsection{Two independent normal samples: null fit}
+Let $X_{ji}\iid\Normal(\mu_j,\sigma^2)$ within group $j=1,2$, with independent groups and common known variance. Put $N=n_1+n_2$. To test $H_0:\mu_1=\mu_2$ versus $H_1:\mu_1\ne\mu_2$,
+\[L(\mu_1,\mu_2)=(2\pi\sigma^2)^{-N/2}\exp\left[-\frac1{2\sigma^2}\sum_{j=1}^2\sum_{i=1}^{n_j}(X_{ji}-\mu_j)^2\right].\]
+Under $H_0$ the common mean estimate is the weighted grand mean
+\[\bar X_{\cdot\cdot}=\frac{n_1\bar X_1+n_2\bar X_2}{N}.\]
+The null maximised likelihood is obtained by substituting this value for both means. The alternative fit and simplification follow in the next lecture.
+\section{Two-sample tests and goodness of fit}
+\source{Week 10, lectures 1--2; main notebook pp. 61--65}
+\subsection{Two-sample normal GLRT}
+The unrestricted estimates are $\hat\mu_j=\bar X_j$. Expand $X_{ji}-\bar X_{\cdot\cdot}=(X_{ji}-\bar X_j)+(\bar X_j-\bar X_{\cdot\cdot})$. Since within-group deviations sum to zero,
+\begin{align*}
+\RSS_0&=\sum_{j,i}(X_{ji}-\bar X_{\cdot\cdot})^2\\
+&=\underbrace{\sum_{j,i}(X_{ji}-\bar X_j)^2}_{\RSS_1}+\underbrace{\sum_j n_j(\bar X_j-\bar X_{\cdot\cdot})^2}_{SS_{\mathrm{groups}}}.
+\end{align*}
+Hence $\Lambda=\exp[-SS_{\mathrm{groups}}/(2\sigma^2)]$. With two groups,
+\[SS_{\mathrm{groups}}=\frac{n_1n_2}{n_1+n_2}(\bar X_1-\bar X_2)^2.\]
+The ratio is small when the absolute difference of means is large. More generally, for $H_0:\mu_1-\mu_2=\Delta_0$,
+\[\bar X_1-\bar X_2\sim\Normal\left(\Delta_0,\sigma^2(1/n_1+1/n_2)\right)\quad\text{under }H_0.\]
+At level $\alpha$, reject when the difference lies outside the interval
+\[\Delta_0\pm z_{1-\alpha/2}\sigma\sqrt{1/n_1+1/n_2}.\]
+For unknown common variance use
+\[S_p^2=\frac{(n_1-1)S_1^2+(n_2-1)S_2^2}{n_1+n_2-2},\qquad T=\frac{\bar X_1-\bar X_2-\Delta_0}{S_p\sqrt{1/n_1+1/n_2}}\sim t_{n_1+n_2-2}.\]
+The normal-sample independence result and addition of independent chi-squares justify the $t$ pivot. Reject for $|T|\ge t_{n_1+n_2-2,1-\alpha/2}$. Inverting gives the corresponding interval for $\mu_1-\mu_2$.
+\subsection{Multinomial model}
+For categorical data with $K$ possible levels, let $X_k$ denote the count in category $k$ and $p_k$ its population proportion. Then $\sum_kX_k=n$, $\sum_kp_k=1$ and there are $K-1$ free parameters. The joint PMF is
+\[\Pr(X_1=x_1,\ldots,X_K=x_K)=\frac{n!}{\prod_k x_k!}\prod_{k=1}^K p_k^{x_k}.\]
+For $K=2$ the model reduces to a binomial model. Test $H_0:p=p^*$ versus $H_1:p\ne p^*$ for a specified vector $p^*$. The alternative requires at least one component to differ, not all components. The unrestricted MLE is $\hat p_k=X_k/n$ (from maximising $\sum_k X_k\log p_k$ subject to $\sum_k p_k=1$).
+\subsection{Multinomial GLRT and Pearson statistic}
+With $O_k=X_k$, $E_k=np_k^*$ and $p_k^*>0$,
+\[\Lambda=\prod_k(p_k^*/\hat p_k)^{O_k},\qquad -2\log\Lambda=2\sum_{k=1}^K O_k\log(O_k/E_k),\]
+where terms with $O_k=0$ are zero. Large values indicate departures from the null. Writing $O_k=E_k+d_k$ and expanding the logarithm, $2O_k\log(O_k/E_k)=2d_k+d_k^2/E_k+\cdots$. Since $\sum_kd_k=0$, the leading nonzero term is Pearson's statistic
+\[\boxed{X^2=\sum_{k=1}^K\frac{(O_k-E_k)^2}{E_k}}.\]
+Under $H_0$, both statistics are asymptotically $\chi^2_{K-1}$ when expected counts are sufficiently large. The exact finite-sample GLRT null distribution is generally not easy to derive. Pearson's statistic historically simplified computation.
+\begin{example}[Example 8.4: Mendel's pea data]
+\begin{center}\begin{tabular}{lrrr}\toprule Type & $p_k^*$ & Observed & Expected\\\midrule Smooth yellow & $9/16$ &315&312.75\\ Smooth green&$3/16$&108&104.25\\ Wrinkled yellow&$3/16$&102&104.25\\ Wrinkled green&$1/16$&31&34.75\\\midrule Total&1&556&556\\\bottomrule\end{tabular}\end{center}
+The GLRT statistic is approximately 0.618, Pearson's $X^2\approx0.604$. Against $\chi^2_3$, the p-value is approximately 0.90; at the 5\% level the critical value is 7.814. The data are consistent with Mendel's theory. This does not establish the theory as true; similar alternative probability vectors can also fit the data well.
+\end{example}
+\section{Categorical comparisons and replication}
+\source{Week 10, lecture 3; Week10Lecture3.pdf, pp. 1--7 (replaces blank Lecture 20)}
+\subsection{Suspiciously good fit and pseudoreplication}
+Recall the two goodness-of-fit statistics $-2\log\Lambda=2\sum_k O_k\log(O_k/E_k)$ and $X^2=\sum_k(O_k-E_k)^2/E_k$. A small p-value indicates evidence against the null. A very large p-value may motivate checking for unusually low variability, data fabrication or pseudoreplication, but is not proof of any of these. Fisher's investigation of Mendel's combined experiments is discussed in the lecture, which reports a p-value of 0.9996.
+\begin{example}[Real and fabricated counts]
+For a trait with theoretical proportion $9/16$, real counts might be $12/16$, $82/160$, $847/1600$, while fabricated counts might be $12/16$, $88/160$, $901/1600$. The latter large-sample counts are unusually close to expected counts. In the four-category illustration, Alan's counts $(901,298,302,99)$ out of 1600 are all close to $(900,300,300,100)$.
+\end{example}
+\begin{definition}[Pseudoreplication]
+Multiple measurements on the same experimental unit are incorrectly treated as independent replicates from distinct units. Comparing fertilisers using one tree per treatment and measuring 1000 leaves from each tree does not provide 2000 independent treatment replicates. Sampling 2000 independently assigned trees would provide genuine tree-level replication, but is more expensive.
+\end{definition}
+\subsection{Independence and homogeneity}
+Both tests use a contingency table and the same Pearson/GLRT statistic, but the design and hypotheses differ.
+\begin{itemize}
+\item \textbf{Independence}: sample from one population and cross-classify each unit by two categorical factors. With joint cell probabilities $p_{ij}$ and marginal probabilities $p_{i\cdot},p_{\cdot j}$, test $H_0:p_{ij}=p_{i\cdot}p_{\cdot j}$ for all $i,j$ against failure of at least one equality.
+\item \textbf{Homogeneity}: independently sample from two or more subpopulations and compare the distribution of one categorical factor. If columns index groups and rows index categories, test $H_0:p^{(1)}=\cdots=p^{(c)}=p^{\mathrm{common}}$ against not all probability vectors equal.
+\end{itemize}
+For an $r\times c$ table, under homogeneity the alternative has $c(r-1)$ free parameters, the null $r-1$; their difference is $(r-1)(c-1)$. Under independence the alternative has $rc-1$, the null $(r-1)+(c-1)$, giving the same df.
+\begin{example}[Example 8.6: UQ staff operating systems]
+Academic staff from three faculties choose Windows, Mac or Linux. Test whether preferences are homogeneous across faculties.
+\begin{center}\begin{tabular}{lrrrr}\toprule OS & Science & Engineering & Arts & Total\\\midrule Windows &12&17&9&38\\ Mac&8&9&15&32\\ Linux&7&4&1&12\\\midrule Total&27&30&25&82\\\bottomrule\end{tabular}\end{center}
+Under $H_0$ the common vector is estimated by pooling counts, giving
+\[\hat p^{\mathrm{common}}=(38/82,32/82,12/82)^T.\]
+There are 6 free parameters under $H_1$, 2 under $H_0$ and hence 4 df. For example the expected Windows count for Science is $27(38/82)\approx12.51$, and for Engineering it is $30(38/82)\approx13.90$. Generally
+\[E_{ij}=\frac{O_{i\cdot}O_{\cdot j}}{N}.\]
+Use unrounded pooled proportions when computing the expected counts and test statistic.
+\end{example}
+\section{Contingency tables and one-way ANOVA}
+\source{Week 11, lectures 1--2; main notebook pp. 67--70}
+\subsection{Homogeneity example continued}
+For the OS data the expected counts (rounded only for display) are
+\begin{center}\begin{tabular}{lrrr}\toprule &Science&Engineering&Arts\\\midrule Windows&12.51&13.90&11.59\\ Mac&10.54&11.71&9.76\\ Linux&3.95&4.39&3.66\\\bottomrule\end{tabular}\end{center}
+Pearson's statistic is approximately $9.66$ on 4 df (using the lecture's reported value), so $\Pr(\chi^2_4\ge9.66)\approx0.047$. This suggests moderate evidence of differences in OS preference across faculties, subject to the adequacy of the approximation.
+\subsection{Fisher exact test}
+The lecture recommends checking that at least 80\% of cells have expected counts of at least 10 and all expected counts are at least 5. These are lecture heuristics; sparse tables may warrant an exact test. The OS table has several small expected counts.
+\begin{definition}[Fisher exact test]
+Condition on fixed row and column totals. Under the null of independence/homogeneity, the conditional probability of a table $o$ with those margins is
+\[\Pr(O=o\mid\text{margins})=\frac{\prod_i o_{i\cdot}!\prod_j o_{\cdot j}!}{N!\prod_{i,j}o_{ij}!}.\]
+For a $2\times2$ table this is a hypergeometric probability. Tables with the same margins are not generally equally probable; the conditional distribution supplies their respective weights. Enumerate tables or simulate from this distribution to obtain the probability of outcomes at least as extreme as observed, using a specified extremeness ordering.
+\end{definition}
+In a spreadsheet, categorical levels may be coded numerically without those numbers having quantitative meaning.
+\subsection{One-way analysis of variance}
+ANOVA compares a quantitative response across levels of one or more factors. For $J$ independent groups,
+\[Y_{ji}=\mu_j+\varepsilon_{ji},\quad \varepsilon_{ji}\iid\Normal(0,\sigma^2),\quad i=1,\ldots,n_j,\quad j=1,\ldots,J.\]
+Write $N=\sum_j n_j$, $\bar Y_{j\cdot}=n_j^{-1}\sum_iY_{ji}$ and $\bar Y_{\cdot\cdot}=N^{-1}\sum_j n_j\bar Y_{j\cdot}$. Test $H_0:\mu_1=\cdots=\mu_J$ versus not all means equal. The likelihood for the group means, for fixed $\sigma^2$, is
+\[L(\mu_1,\ldots,\mu_J)=(2\pi\sigma^2)^{-N/2}\exp\left[-\frac1{2\sigma^2}\sum_j\sum_i(Y_{ji}-\mu_j)^2\right].\]
+The unrestricted estimates are $\hat\mu_j=\bar Y_{j\cdot}$; the null estimate is the grand mean. Define
+\begin{align*}
+SS_{\mathrm{total}}&=\sum_{j,i}(Y_{ji}-\bar Y_{\cdot\cdot})^2,\\
+SS_{\mathrm{resid}}&=\sum_{j,i}(Y_{ji}-\bar Y_{j\cdot})^2=\sum_j(n_j-1)S_j^2,\\
+SS_{\mathrm{groups}}&=\sum_j n_j(\bar Y_{j\cdot}-\bar Y_{\cdot\cdot})^2.
+\end{align*}
+Expanding the total sum of squares about the group means, the cross terms vanish, giving $SS_{\mathrm{total}}=SS_{\mathrm{resid}}+SS_{\mathrm{groups}}$. For known variance the GLRT reduces to $\Lambda=\exp[-SS_{\mathrm{groups}}/(2\sigma^2)]$.
+\subsection{Null distribution of the F-statistic}
+Under $H_0$, $\bar Y_{j\cdot}\sim\Normal(\mu,\sigma^2/n_j)$ independently. Were $\mu$ known, $\sum_j n_j(\bar Y_{j\cdot}-\mu)^2/\sigma^2\sim\chi_J^2$. Estimating the common mean removes one degree of freedom. In fact the vector of scaled centred group means is the projection of $J$ independent standard normals onto a $(J-1)$-dimensional subspace. Thus
+\[\frac{SS_{\mathrm{groups}}}{\sigma^2}\sim\chi^2_{J-1},\qquad\frac{SS_{\mathrm{resid}}}{\sigma^2}\sim\chi^2_{N-J}.\]
+They are independent because sample means are independent of within-group sample variances. The pooled variance $S_p^2=SS_{\mathrm{resid}}/(N-J)$ estimates $\sigma^2$. The ratio
+\[\boxed{F=\frac{SS_{\mathrm{groups}}/(J-1)}{SS_{\mathrm{resid}}/(N-J)}\sim F_{J-1,N-J}\quad(H_0)}\]
+is a signal-to-noise ratio. Reject for large $F$; the p-value is $\Pr(F_{J-1,N-J}\ge F_{\mathrm{obs}})$. With two groups $F=T^2$ for the pooled two-sided $t$ test.
+\section{ANOVA tables, contrasts and multiple comparisons}
+\source{Week 11, lecture 3; main notebook pp. 71--73 and Week11Lecture3.pdf, pp. 1--6}
+\subsection{ANOVA table}
+The degrees of freedom and sums of squares partition as follows.
+\begin{center}\small\begin{tabular}{lrrrr}\toprule Source & df & SS & MS & $F$\\\midrule Groups & $J-1$ & $SS_{\mathrm{groups}}$ & $SS_{\mathrm{groups}}/(J-1)$ & $MS_G/MS_E$\\ Residual & $N-J$ & $SS_{\mathrm{resid}}$ & $SS_{\mathrm{resid}}/(N-J)$ & \\\midrule Total & $N-1$ & $SS_{\mathrm{total}}$ & & \\\bottomrule\end{tabular}\end{center}
+\begin{example}[Example 8.7: Rotten Tomatoes movie scores]
+Data from Hollywood releases in 2012 are grouped by genre:
+\begin{center}\begin{tabular}{lrrr}\toprule Genre&Mean&SD&$n$\\\midrule Action&44.97&25.10&31\\ Comedy&49.78&26.35&27\\ Horror&41.29&27.04&17\\ Romance&47.20&31.57&10\\ Animation&60.58&26.73&12\\ Thriller&62.38&28.66&13\\\midrule Total&&&110\\\bottomrule\end{tabular}\end{center}
+The grand mean is $\bar Y_{\cdot\cdot}=(31(44.97)+\cdots+13(62.38))/110\approx49.55$. From the reported lecture calculations,
+\[S_p^2=\frac{30(25.10)^2+26(26.35)^2+\cdots+12(28.66)^2}{104}\approx724.4,\quad S_p\approx26.91.\]
+The group sum of squares is $\sum_j n_j(\bar Y_{j\cdot}-49.55)^2\approx5466.63$ using the lecture's reported values. Thus
+\begin{center}\begin{tabular}{lrrrrr}\toprule Source&df&SS&MS&$F$&p-value\\\midrule Genre&5&5466.63&1093.3&1.509&0.193\\ Residual&104&75337.4&724.4&&\\\midrule Total&109&80804.03&&&\\\bottomrule\end{tabular}\end{center}
+There is insufficient evidence of a difference in mean movie ratings across the six genres. Values are approximate and the original summary data are rounded.
+\end{example}
+\subsection{Post-hoc comparisons and Bonferroni correction}
+A movie executive notices that thriller ratings exceed horror ratings. The contrast statistic using the pooled variance across all six groups is
+\[T=\frac{62.38-41.29}{26.91\sqrt{1/13+1/17}}\approx2.13,\quad df=104.\]
+Its nominal one-sided p-value is approximately 0.018. But the two groups were selected after inspecting the data. Some group will always have the best observed mean and another the worst, even when all population means are equal. There are $\binom62=15$ unordered pairwise comparisons. The lecture's illustrative Bonferroni adjustment is $0.018\times15=0.27$; if directions are also selected from the data, two-sided p-values (or both directions in the multiplicity count) are appropriate.
+\begin{theorem}[Bonferroni adjustment]
+For $m$ tests, the familywise error probability is at most the sum of their individual Type I error probabilities. Thus use threshold $\alpha/m$ for each test, or adjusted p-values $p_j^*=\min(1,mp_j)$.
+\end{theorem}
+The lecture recommends proceeding to post-hoc pairwise comparisons after a significant overall ANOVA and accounting for multiplicity. Prespecified contrasts can be tested directly under an appropriately planned error-control procedure.
+\subsection{Contrasts and sum parameterisation}
+\begin{definition}[Contrast]
+A contrast of group means is $C=\sum_{j=1}^J a_j\mu_j$ where $\sum_j a_j=0$. For example thriller versus horror has $a=(0,0,-1,0,0,1)$, giving $\mu_6-\mu_3$.
+\end{definition}
+Rewrite one-way ANOVA as $Y_{ji}=\mu+\alpha_j+\varepsilon_{ji}$. For identifiability impose $\sum_j\alpha_j=0$ (sum parameterisation). Then
+\[\mu=\frac1J\sum_j\mu_j,\qquad \alpha_j=\mu_j-\mu.\]
+Here $\mu$ is the unweighted mean of population group means, not necessarily the sample-size-weighted grand mean. Each $\alpha_j$ is itself a contrast; for instance
+\[\alpha_1=\left(1-\frac1J\right)\mu_1-\frac1J\mu_2-\cdots-\frac1J\mu_J.\]
+Its coefficient sum is zero. This parameterisation is useful when groups are variations of the same treatment or exhaust all subgroups of a factor.
+\section{Contrast parameterisation and two-way ANOVA}
+\source{Week 12, lectures 1--2; main notebook p. 74}
+\subsection{Reference-group parameterisation}
+Alternatively, impose $\alpha_1=0$ in $Y_{ji}=\mu+\alpha_j+\varepsilon_{ji}$. Then $\mu=\mu_1$ and $\alpha_j=\mu_j-\mu_1$ for $j=2,\ldots,J$. This is useful when group 1 is a baseline or placebo and all other groups are compared with it. The group-means, sum-constrained and reference-group parameterisations describe the same set of fitted mean models. In either constrained parameterisation, equality of all group means is equivalent to every $\alpha_j=0$. The lecture demonstrates tooth growth versus vitamin C in R; numerical output is not included in the handwritten source.
+\subsection{Two-way ANOVA}
+When groups arise by crossing two factors, consider the two-way model with interaction
+\[Y_{jki}=\mu+\alpha_j+\beta_k+\gamma_{jk}+\varepsilon_{jki},\qquad \varepsilon_{jki}\iid\Normal(0,\sigma^2).\]
+Here $j=1,\ldots,J$ indexes levels of factor A, $k=1,\ldots,K$ indexes levels of factor B, and $i=1,\ldots,n_{jk}$ indexes observations in cell $(j,k)$. There are $JK$ cell means but the written parameterisation has $1+J+K+JK$ mean coefficients before imposing constraints. The interaction $\gamma_{jk}$ permits the effect of one factor to depend on the level of the other. Identifiability requires constraints. The supplied Lecture 23 stops at this model specification; it does not contain further two-way ANOVA derivations.
+\section{Linear models and general linear hypothesis tests}
+\source{Week 12, lecture 3; Week12Lecture3b.pdf, pp. 1--6 (derivation reordered)}
+\subsection{Design matrices and restriction matrices}
+A linear model has the form $Y=X\beta+\varepsilon$, with $Y,\varepsilon\in\R^n$, $X\in\R^{n\times p}$ and $\beta\in\R^p$. One-way and two-way ANOVA are examples. For one-way reference-group ANOVA, $\beta=(\mu,\alpha_2,\ldots,\alpha_J)^T$ and the design row for a member of group $j$ is
+\[x_{ji}=(1,\ind_{\{j=2\}},\ldots,\ind_{\{j=J\}}).\]
+The first column is the intercept; each other column is a group indicator. The usual ANOVA null can be written $R\beta=0$, where $R=[0\ \ I_{J-1}]$. A restriction matrix encodes linear constraints on parameters. In general test
+\[H_0:R\beta=0\qquad\text{vs}\qquad H_1:R\beta\ne0,\quad r=\operatorname{rank}(R).\]
+\begin{example}[Tooth growth: six groups]
+Suppose the first three groups receive orange juice and the remaining three tablets, with different dosages. To test whether dosage has no effect within either supplement type, consider $H_0:\mu_1=\mu_2=\mu_3,\ \mu_4=\mu_5=\mu_6$. In reference-group coding this becomes $\alpha_2=\alpha_3=0$, $\alpha_4-\alpha_5=0$, $\alpha_5-\alpha_6=0$. Therefore
+\[R=\begin{pmatrix}0&1&0&0&0&0\\0&0&1&0&0&0\\0&0&0&1&-1&0\\0&0&0&0&1&-1\end{pmatrix},\qquad \beta=\begin{pmatrix}\mu\\\alpha_2\\\alpha_3\\\alpha_4\\\alpha_5\\\alpha_6\end{pmatrix}.\]
+There are $r=4$ independent restrictions. The null allows the two supplement types to have different means; it does not require that they differ.
+\end{example}
+\subsection{GLRT derivation for nested linear models}
+Assume $\varepsilon\sim\Normal_n(0,\sigma^2I)$ with $X$ of full column rank and $n>p$. First take $\sigma^2$ known. The likelihood is
+\[L(\beta;Y,X)=(2\pi\sigma^2)^{-n/2}\exp[-(Y-X\beta)^T(Y-X\beta)/(2\sigma^2)].\]
+Fit the null model imposing $R\beta=0$ and the unrestricted model separately. Define their residual sums of squares by
+\[\RSS_0=\min_{R\beta=0}\norm{Y-X\beta}^2,\qquad \RSS_1=\min_{\beta}\norm{Y-X\beta}^2.\]
+The maximised likelihood ratio is
+\[\Lambda=\exp[-(\RSS_0-\RSS_1)/(2\sigma^2)].\]
+Because the null model is a subspace of the full model, $\RSS_0\ge\RSS_1$. Small ratios correspond to large differences in residual sums of squares. Under $H_0$,
+\[\frac{\RSS_0-\RSS_1}{\sigma^2}\sim\chi_r^2,\qquad \frac{\RSS_1}{\sigma^2}\sim\chi_{n-p}^2,\]
+and the two quantities are independent (orthogonal components of the Gaussian error vector). The full model has $p$ free mean coefficients, the restricted model $p-r$.
+With unknown variance use $s^2=\RSS_1/(n-p)$. Then the general linear model F-statistic is
+\[\boxed{F=\frac{(\RSS_0-\RSS_1)/r}{\RSS_1/(n-p)}\sim F_{r,n-p}\quad\text{under }H_0}.\]
+The numerator measures loss of fit per restriction; the denominator measures the noise level in the alternative model. Profiling out $\sigma^2$ in the GLRT gives $\Lambda=(\RSS_1/\RSS_0)^{n/2}$, so the same large-$F$ rejection rule follows. This last identity assumes both residual sums of squares are positive.
+\begin{center}\small\begin{tabular}{llrrl}\toprule Source & Model & df & SS & $F$\\\midrule Effect&Difference&$r$&$\RSS_0-\RSS_1$&$\dfrac{(\RSS_0-\RSS_1)/r}{\RSS_1/(n-p)}$\\[1ex] Residual&Alternative&$n-p$&$\RSS_1$&\\\midrule Total&Null&$n-(p-r)$&$\RSS_0$&\\\bottomrule\end{tabular}\end{center}
+The p-value is $\Pr(F_{r,n-p}\ge F_{\mathrm{obs}})$.
+\subsection{Polynomial regression is a linear model}
+\begin{example}[Example 8.8: student jump distance versus height]
+Consider $\mathrm{jump}_i=\beta_0+\beta_1h_i+\beta_2h_i^2+\beta_3h_i^3+\varepsilon_i$. The design is
+\[X=\begin{pmatrix}1&h_1&h_1^2&h_1^3\\1&h_2&h_2^2&h_2^3\\\vdots&\vdots&\vdots&\vdots\\1&h_n&h_n^2&h_n^3\end{pmatrix},\quad \beta=(\beta_0,\beta_1,\beta_2,\beta_3)^T.\]
+This is a linear model because it is linear in its parameters, even though the mean is cubic in height. Similarly, predictors may include functions of other covariates such as BMI. The lecture asks whether cubic, quadratic or linear dependence on height is sufficient; the R demonstration itself is not supplied.
+\end{example}
+\section{Nested regression models: jump distance}
+\source{Week 13, lecture 1; Week13Lecture1.pdf, p. 1}
+The lecture recaps linearity in the regression coefficients and the general linear hypothesis test. For the cubic starting model of Example 8.8, we ask whether a linear model is sufficient. The corresponding restricted and unrestricted models are
+\begin{align*}
+H_0:&\quad \mathrm{jump}_i=\beta_0+\beta_1h_i+\varepsilon_i,\\
+H_1\text{ (full model)}:&\quad \mathrm{jump}_i=\beta_0+\beta_1h_i+\beta_2h_i^2+\beta_3h_i^3+\varepsilon_i.
+\end{align*}
+For the comparison, $R=\begin{pmatrix}0&0&1&0\\0&0&0&1\end{pmatrix}$, $p=4$, $r=2$. Therefore
+\[F=\frac{(\RSS_{\mathrm{linear}}-\RSS_{\mathrm{cubic}})/2}{\RSS_{\mathrm{cubic}}/(n-4)}\sim F_{2,n-4}\quad(H_0).\]
+A sufficiently large value provides evidence that at least one higher-order term is needed. Similarly a quadratic-versus-cubic comparison imposes $\beta_3=0$ and has one restriction. The model comparison is the application of Lecture 24 to the final supplied example; no jump-height observations or R output are present, so no numerical result can be given.
+
+% Source coverage ends at week 13 lecture 1. No additional lecture is inferred.
+\end{document}
